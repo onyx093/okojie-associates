@@ -97,6 +97,50 @@ test('viewing client detail records an audit log entry', function () {
     )->toBeTrue();
 });
 
+test('viewing client detail passes prepared return summary and appointments with scheduled details', function () {
+    $preparer = User::factory()->preparer()->withTwoFactor()->create();
+    $client = User::factory()->withTwoFactor()->create(['name' => 'Denise Robinson']);
+
+    $futureTime = now()->addDays(2)->setTime(14, 30, 0);
+
+    $taxReturn = TaxReturn::factory()->create([
+        'user_id' => $client->id,
+        'tax_year' => 2026,
+        'status' => ReturnStatus::ReadyForReview,
+        'preparer_id' => $preparer->id,
+        'return_summary' => [
+            'federal' => ['result' => 'refund', 'amount_cents' => 241800],
+            'state' => ['code' => 'PA', 'result' => 'refund', 'amount_cents' => 34000],
+            'bank_last4' => '1234',
+            'filing_status' => 'single',
+            'filing_method' => 'e-file',
+            'forms' => [
+                ['name' => 'Form 1040', 'pages' => 2, 'document_id' => null],
+            ],
+        ],
+    ]);
+
+    $appt = Appointment::factory()->create([
+        'user_id' => $client->id,
+        'format' => ApptFormat::Video,
+        'status' => ApptStatus::Confirmed,
+        'scheduled_at' => $futureTime,
+        'join_url' => 'https://meet.google.com/abc-defg-hij',
+    ]);
+
+    $response = $this->actingAs($preparer)->get(route('admin.clients.show', $client));
+    $response->assertOk();
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('admin/client-show')
+        ->where('client.name', 'Denise Robinson')
+        ->where('taxReturn.status', ReturnStatus::ReadyForReview->value)
+        ->where('taxReturn.returnSummary.federal.amount_cents', 241800)
+        ->where('appointments.0.id', $appt->id)
+        ->where('appointments.0.scheduled_at', $futureTime->toISOString())
+        ->where('appointments.0.join_url', 'https://meet.google.com/abc-defg-hij')
+    );
+});
+
 test('preparer can advance return status from intake received to e-filed with notifications', function () {
     Notification::fake();
 

@@ -148,6 +148,7 @@ import '@/dev/fixtures/pages/portal-security';
 import '@/dev/fixtures/pages/portal-sign';
 import '@/dev/fixtures/pages/portal-receipt';
 import '@/dev/fixtures/pages/admin-clients';
+import '@/dev/fixtures/pages/admin-client-show';
 import { useAppearance, type Appearance } from '@/hooks/use-appearance';
 import { MarketingLayout } from '@/layouts/marketing-layout';
 import { cn } from '@/lib/utils';

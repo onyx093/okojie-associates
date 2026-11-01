@@ -268,6 +268,9 @@ class ClientController extends Controller
                 'status' => $a->status->value,
                 'statusLabel' => $a->status->label(),
                 'createdAt' => $a->created_at?->format('M j, Y g:i A'),
+                'scheduled_at' => $a->scheduled_at?->toISOString(),
+                'scheduled_at_formatted' => $a->scheduled_at?->format('D, M j · g:i A'),
+                'join_url' => $a->join_url,
             ]);
 
         $messages = Message::where(function ($q) use ($client) {
