@@ -1,217 +1,217 @@
-import { Head, router } from '@inertiajs/react';
-import { Award, CheckCircle2, Gift, Mail } from 'lucide-react';
+import { Head } from '@inertiajs/react';
+import { CheckCircle2, Gift, Send, UserCheck } from 'lucide-react';
 import * as React from 'react';
 
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
-import { AdminLayout } from '@/layouts/admin-layout';
-import { reward as referralReward } from '@/routes/admin/referrals';
+    EmptyState,
+    Inner,
+    Metric,
+    MetricStrip,
+    Pager,
+    SegLinks,
+    Shell,
+    ShellHead,
+} from '@/components/primitives';
+import {
+    ReferralRow,
+    RewardReferralDialog,
+    type AdminReferralsProps,
+    type ReferralItem,
+} from '@/components/admin/referrals';
+import { AppShellLayout, PageHead } from '@/layouts/app-shell-layout';
+import { index as adminReferrals } from '@/routes/admin/referrals';
 
-interface ReferralItem {
-    id: string;
-    referrerName: string;
-    referrerEmail: string;
-    friendName: string;
-    friendEmail: string;
-    hasSignedUp: boolean;
-    status: string;
-    statusLabel: string;
-    rewardCents: number | null;
-    formattedReward: string;
-    canReward: boolean;
-    createdAt: string;
-}
+export default function AdminReferrals({
+    referrals,
+    filters,
+    counts,
+    totals,
+}: AdminReferralsProps) {
+    const [selectedReferral, setSelectedReferral] =
+        React.useState<ReferralItem | null>(null);
 
-interface ReferralsProps {
-    referrals: {
-        data: ReferralItem[];
-        links: Array<{ url: string | null; label: string; active: boolean }>;
-        total: number;
-    };
-}
+    const hasInvites = totals.invites > 0;
 
-export default function Referrals({ referrals }: ReferralsProps) {
-    const handleMarkRewarded = (referralId: string) => {
-        if (
-            confirm(
-                'Mark this referral as Rewarded? This records the payout amount based on tier.',
-            )
-        ) {
-            router.post(
-                referralReward.url({ referral: referralId }),
-                {},
-                { preserveScroll: true },
-            );
-        }
-    };
-
-    const getStatusVariant = (status: string) => {
-        switch (status) {
-            case 'rewarded':
-                return 'default';
-            case 'filed':
-                return 'secondary';
-            default:
-                return 'outline';
-        }
-    };
+    const statusTabs = [
+        {
+            label: 'Ready to reward',
+            count: counts.ready,
+            href: adminReferrals.url({
+                query: { status: 'ready' },
+            }),
+            active: filters.status === 'ready' || filters.status === '',
+        },
+        {
+            label: 'All',
+            count: counts.all,
+            href: adminReferrals.url({
+                query: { status: 'all' },
+            }),
+            active: filters.status === 'all',
+        },
+    ];
 
     return (
-        <AdminLayout title="Referrals & Rewards">
-            <Head title="Admin - Referrals" />
+        <AppShellLayout area="admin" activeKey="referrals">
+            <Head title="Admin — Referrals" />
 
-            <div className="space-y-6">
-                <Card className="border-border bg-card">
-                    <CardHeader className="py-4">
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
+            <PageHead
+                eyebrow="Workspace"
+                title="Referrals"
+                sub="Every client referral and its reward."
+            />
+
+            {/* Metrics Shell: Referral totals */}
+            <section aria-label="Referral totals" className="mb-4">
+                <Shell>
+                    <MetricStrip columns={4}>
+                        <Metric
+                            label="Invites sent"
+                            tone="indigo"
+                            icon={<Send className="size-4" />}
+                            value={hasInvites ? totals.invites : 0}
+                            context={
+                                hasInvites ? 'This season' : '— No data yet'
+                            }
+                        />
+                        <Metric
+                            label="Signed up"
+                            tone="amber"
+                            icon={<UserCheck className="size-4" />}
+                            value={hasInvites ? totals.signedUp : 0}
+                            context={
+                                hasInvites
+                                    ? `${totals.signedUpPercent}% of invites`
+                                    : '— No data yet'
+                            }
+                        />
+                        <Metric
+                            label="Filed"
+                            tone="green"
+                            icon={<CheckCircle2 className="size-4" />}
+                            value={hasInvites ? totals.filed : 0}
+                            context={
+                                hasInvites
+                                    ? totals.readyToReward > 0
+                                        ? `${totals.readyToReward} ready to reward`
+                                        : '0 ready to reward'
+                                    : '— No data yet'
+                            }
+                        />
+                        <Metric
+                            label="Rewards paid"
+                            tone="rose"
+                            icon={<Gift className="size-4" />}
+                            value={
+                                hasInvites ? totals.rewardsPaidFormatted : '$0'
+                            }
+                            context={
+                                hasInvites
+                                    ? `${totals.rewardedClients} client${totals.rewardedClients === 1 ? '' : 's'}`
+                                    : '— No data yet'
+                            }
+                        />
+                    </MetricStrip>
+                </Shell>
+            </section>
+
+            {/* Main Shell: All referrals */}
+            <section aria-labelledby="ref-title">
+                <Shell>
+                    <ShellHead
+                        title={
+                            <span
+                                id="ref-title"
+                                className="inline-flex items-center gap-2"
+                            >
                                 <Gift className="size-4 text-primary" />
-                                <CardTitle className="text-sm font-semibold">
-                                    Client Referrals Directory
-                                </CardTitle>
-                                <span className="text-xs text-muted-foreground">
-                                    ({referrals.total} total)
-                                </span>
+                                All referrals
+                            </span>
+                        }
+                        right={<SegLinks items={statusTabs} />}
+                    />
+
+                    <Inner className="p-0">
+                        {referrals.data.length === 0 ? (
+                            <div className="p-8">
+                                <EmptyState
+                                    icon={
+                                        <Gift className="size-6 text-muted-foreground" />
+                                    }
+                                    title="No referrals recorded yet"
+                                    body="When clients share their link or send invites from their portal, referrals appear here."
+                                />
                             </div>
-                            <p className="text-xs text-muted-foreground">
-                                Payouts trigger when a referred friend&apos;s
-                                return reaches E-Filed status.
-                            </p>
-                        </div>
-                    </CardHeader>
-                    <CardContent className="p-0">
-                        <div className="overflow-x-auto">
-                            <Table>
-                                <TableHeader>
-                                    <TableRow className="border-border hover:bg-transparent">
-                                        <TableHead>Referrer</TableHead>
-                                        <TableHead>Referred Friend</TableHead>
-                                        <TableHead>Status</TableHead>
-                                        <TableHead>Reward</TableHead>
-                                        <TableHead>Date Sent</TableHead>
-                                        <TableHead className="text-right">
-                                            Action
-                                        </TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {referrals.data.length === 0 ? (
-                                        <TableRow>
-                                            <TableCell
-                                                colSpan={6}
-                                                className="py-12 text-center text-sm text-muted-foreground"
-                                            >
-                                                No referrals recorded yet.
-                                            </TableCell>
-                                        </TableRow>
-                                    ) : (
-                                        referrals.data.map((ref) => {
-                                            const isRewarded =
-                                                ref.status === 'rewarded';
-                                            const isFiled =
-                                                ref.status === 'filed';
-
-                                            return (
-                                                <TableRow
+                        ) : (
+                            <>
+                                <div className="overflow-x-auto">
+                                    <table className="w-full border-collapse text-left">
+                                        <thead>
+                                            <tr className="border-b border-border bg-card/60 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                                                <th className="px-3 py-2.5">
+                                                    Referrer
+                                                </th>
+                                                <th className="w-5 px-0 py-2.5 text-center">
+                                                    <span className="sr-only">
+                                                        Arrow
+                                                    </span>
+                                                </th>
+                                                <th className="px-3 py-2.5">
+                                                    Friend
+                                                </th>
+                                                <th className="px-3 py-2.5">
+                                                    Status
+                                                </th>
+                                                <th className="px-3 py-2.5">
+                                                    Reward
+                                                </th>
+                                                <th className="px-3 py-2.5">
+                                                    Sent
+                                                </th>
+                                                <th className="px-3 py-2.5 text-right">
+                                                    <span className="sr-only">
+                                                        Action
+                                                    </span>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-border">
+                                            {referrals.data.map((ref) => (
+                                                <ReferralRow
                                                     key={ref.id}
-                                                    className="border-border"
-                                                >
-                                                    <TableCell>
-                                                        <div className="text-xs font-semibold text-foreground">
-                                                            {ref.referrerName}
-                                                        </div>
-                                                        <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                                                            <Mail className="size-3" />
-                                                            {ref.referrerEmail}
-                                                        </div>
-                                                    </TableCell>
+                                                    referral={ref}
+                                                    onReward={(item) =>
+                                                        setSelectedReferral(
+                                                            item,
+                                                        )
+                                                    }
+                                                />
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
 
-                                                    <TableCell>
-                                                        <div className="text-xs font-medium text-foreground">
-                                                            {ref.friendName}
-                                                        </div>
-                                                        <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                                                            <Mail className="size-3" />
-                                                            {ref.friendEmail}
-                                                        </div>
-                                                        {ref.hasSignedUp && (
-                                                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-500">
-                                                                <CheckCircle2 className="size-2.5" />
-                                                                Account created
-                                                            </span>
-                                                        )}
-                                                    </TableCell>
+                                <div className="border-t border-border p-3">
+                                    <Pager
+                                        from={referrals.from}
+                                        to={referrals.to}
+                                        total={referrals.total}
+                                        prevUrl={referrals.prev_page_url}
+                                        nextUrl={referrals.next_page_url}
+                                        noun="referrals"
+                                    />
+                                </div>
+                            </>
+                        )}
+                    </Inner>
+                </Shell>
+            </section>
 
-                                                    <TableCell>
-                                                        <Badge
-                                                            variant={getStatusVariant(
-                                                                ref.status,
-                                                            )}
-                                                            className="text-xs capitalize"
-                                                        >
-                                                            {ref.statusLabel}
-                                                        </Badge>
-                                                    </TableCell>
-
-                                                    <TableCell>
-                                                        <div className="text-xs font-semibold text-foreground">
-                                                            {
-                                                                ref.formattedReward
-                                                            }
-                                                        </div>
-                                                    </TableCell>
-
-                                                    <TableCell>
-                                                        <div className="text-xs text-muted-foreground">
-                                                            {ref.createdAt}
-                                                        </div>
-                                                    </TableCell>
-
-                                                    <TableCell className="text-right">
-                                                        {isRewarded ? (
-                                                            <span className="flex items-center justify-end gap-1 text-xs font-medium text-emerald-500">
-                                                                <CheckCircle2 className="size-3.5" />
-                                                                Rewarded
-                                                            </span>
-                                                        ) : (
-                                                            <Button
-                                                                size="sm"
-                                                                variant={
-                                                                    isFiled
-                                                                        ? 'default'
-                                                                        : 'outline'
-                                                                }
-                                                                className="h-7 text-xs"
-                                                                onClick={() =>
-                                                                    handleMarkRewarded(
-                                                                        ref.id,
-                                                                    )
-                                                                }
-                                                            >
-                                                                <Award className="mr-1.5 size-3.5" />
-                                                                Mark Rewarded
-                                                            </Button>
-                                                        )}
-                                                    </TableCell>
-                                                </TableRow>
-                                            );
-                                        })
-                                    )}
-                                </TableBody>
-                            </Table>
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
-        </AdminLayout>
+            <RewardReferralDialog
+                referral={selectedReferral}
+                open={Boolean(selectedReferral)}
+                onOpenChange={(open) => !open && setSelectedReferral(null)}
+            />
+        </AppShellLayout>
     );
 }

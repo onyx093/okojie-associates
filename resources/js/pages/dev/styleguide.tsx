@@ -150,6 +150,7 @@ import '@/dev/fixtures/pages/portal-receipt';
 import '@/dev/fixtures/pages/admin-clients';
 import '@/dev/fixtures/pages/admin-client-show';
 import '@/dev/fixtures/pages/admin-leads';
+import '@/dev/fixtures/pages/admin-referrals';
 import { useAppearance, type Appearance } from '@/hooks/use-appearance';
 import { MarketingLayout } from '@/layouts/marketing-layout';
 import { cn } from '@/lib/utils';
