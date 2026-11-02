@@ -44,6 +44,8 @@ void createInertiaApp({
         }
 
         switch (true) {
+            case name === 'settings/profile':
+                return null;
             case name.startsWith('settings/'):
                 return [AppLayout, SettingsLayout];
             case name === 'auth/access' ||
