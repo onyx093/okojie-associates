@@ -1,468 +1,373 @@
 import { Head, router } from '@inertiajs/react';
-import {
-    Calendar,
-    CheckCircle2,
-    FileText,
-    Filter,
-    Mail,
-    Phone,
-    UserPlus,
-} from 'lucide-react';
+import { Download, Inbox, Search, X } from 'lucide-react';
 import * as React from 'react';
 
-import { Badge } from '@/components/ui/badge';
+import {
+    ConvertLeadDialog,
+    LeadNotesDialog,
+    LeadRow,
+} from '@/components/admin/leads';
+import type { LeadItem, LeadsProps } from '@/components/admin/leads/types';
+import {
+    EmptyState,
+    FilterButton,
+    Inner,
+    Pager,
+    SearchInput,
+    SegLinks,
+    Shell,
+    ShellHead,
+    TableToolbar,
+} from '@/components/primitives';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { AppShellLayout, PageHead } from '@/layouts/app-shell-layout';
 import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
-import { Textarea } from '@/components/ui/textarea';
-import { AdminLayout } from '@/layouts/admin-layout';
-import {
-    convert as leadConvert,
+    exportMethod as adminLeadsExport,
     index as adminLeads,
-    notes as leadNotes,
     status as leadStatus,
 } from '@/routes/admin/leads';
 
-interface LeadItem {
-    id: string;
-    kind: string;
-    kindLabel: string;
-    name: string;
-    email: string;
-    phone: string | null;
-    tierInterest: string | null;
-    situation: string | null;
-    preferredDate: string | null;
-    timeWindow: string | null;
-    format: string | null;
-    notes: string | null;
-    refCode: string | null;
-    status: string;
-    statusLabel: string;
-    createdAt: string;
-}
+export type {
+    AdminLeadsCounts,
+    AdminLeadsFilters,
+    LeadItem,
+    LeadsProps,
+    OptionItem,
+    PreparerOption,
+} from '@/components/admin/leads/types';
 
-interface LeadsProps {
-    leads: {
-        data: LeadItem[];
-        links: Array<{ url: string | null; label: string; active: boolean }>;
-        total: number;
-    };
-    filters: {
-        kind: string;
-        status: string;
-    };
-    kinds: Array<{ value: string; label: string }>;
-    statuses: Array<{ value: string; label: string }>;
-}
-
-export default function Leads({ leads, filters, kinds, statuses }: LeadsProps) {
-    const [selectedLeadForNotes, setSelectedLeadForNotes] =
+export default function Leads({
+    leads,
+    filters,
+    counts,
+    preparers,
+    kinds,
+    statuses,
+}: LeadsProps) {
+    const [searchTerm, setSearchTerm] = React.useState(filters.search || '');
+    const [selectedNotesLead, setSelectedNotesLead] =
         React.useState<LeadItem | null>(null);
-    const [notesText, setNotesText] = React.useState('');
-    const [isSavingNotes, setIsSavingNotes] = React.useState(false);
+    const [isNotesOpen, setIsNotesOpen] = React.useState(false);
+    const [selectedConvertLead, setSelectedConvertLead] =
+        React.useState<LeadItem | null>(null);
+    const [isConvertOpen, setIsConvertOpen] = React.useState(false);
 
-    const handleFilterChange = (key: string, value: string) => {
-        const nextFilters = {
-            ...filters,
-            [key]: value === 'all' ? '' : value,
-        };
+    // Synchronize searchTerm when filters.search updates externally
+    React.useEffect(() => {
+        setSearchTerm(filters.search || '');
+    }, [filters.search]);
 
-        const query: Record<string, string> = {};
-        if (nextFilters.kind) query.kind = nextFilters.kind;
-        if (nextFilters.status) query.status = nextFilters.status;
+    // Debounced search effect
+    React.useEffect(() => {
+        const timer = setTimeout(() => {
+            if (searchTerm !== (filters.search || '')) {
+                router.get(
+                    adminLeads.url({
+                        query: {
+                            kind: filters.kind || undefined,
+                            status: filters.status || undefined,
+                            search: searchTerm.trim() || undefined,
+                        },
+                    }),
+                    {},
+                    {
+                        preserveState: true,
+                        preserveScroll: true,
+                        replace: true,
+                    },
+                );
+            }
+        }, 300);
 
-        router.get(adminLeads.url({ query }), {}, { preserveState: true });
-    };
+        return () => clearTimeout(timer);
+    }, [searchTerm, filters.search, filters.kind, filters.status]);
 
-    const handleStatusChange = (leadId: string, newStatus: string) => {
-        router.patch(
-            leadStatus.url({ lead: leadId }),
-            { status: newStatus },
-            { preserveScroll: true },
-        );
-    };
-
-    const handleConvert = (leadId: string) => {
-        if (
-            confirm(
-                'Convert this lead to a registered client with an active tax return?',
-            )
-        ) {
-            router.post(leadConvert.url({ lead: leadId }));
-        }
-    };
-
-    const openNotesDialog = (lead: LeadItem) => {
-        setSelectedLeadForNotes(lead);
-        setNotesText(lead.notes || '');
-    };
-
-    const handleSaveNotes = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!selectedLeadForNotes) return;
-
-        setIsSavingNotes(true);
-        router.patch(
-            leadNotes.url({ lead: selectedLeadForNotes.id }),
-            { notes: notesText },
+    const handleFilterChange = (
+        key: 'kind' | 'status',
+        value: string | null,
+    ) => {
+        router.get(
+            adminLeads.url({
+                query: {
+                    kind:
+                        key === 'kind'
+                            ? value || undefined
+                            : filters.kind || undefined,
+                    status:
+                        key === 'status'
+                            ? value || undefined
+                            : filters.status || undefined,
+                    search: filters.search || undefined,
+                },
+            }),
+            {},
             {
+                preserveState: true,
                 preserveScroll: true,
-                onSuccess: () => {
-                    setSelectedLeadForNotes(null);
-                    setIsSavingNotes(false);
-                },
-                onError: () => {
-                    setIsSavingNotes(false);
-                },
+                replace: true,
             },
         );
     };
 
-    return (
-        <AdminLayout title="Leads Inbox">
-            <Head title="Admin - Leads Inbox" />
+    const handleClearFilters = () => {
+        setSearchTerm('');
+        router.get(
+            adminLeads.url(),
+            {},
+            {
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+            },
+        );
+    };
 
-            <div className="space-y-6">
-                {/* Filter bar */}
-                <Card className="border-border bg-card">
-                    <CardHeader className="py-4">
-                        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                            <div className="flex items-center gap-2">
-                                <Filter className="size-4 text-muted-foreground" />
-                                <CardTitle className="text-sm font-semibold">
-                                    Filter Inquiries
-                                </CardTitle>
-                                <span className="text-xs text-muted-foreground">
-                                    ({leads.total} total)
+    const handleMarkContacted = (leadId: string) => {
+        router.patch(
+            leadStatus.url({ lead: leadId }),
+            { status: 'contacted' },
+            { preserveScroll: true },
+        );
+    };
+
+    const handleClose = (leadId: string) => {
+        router.patch(
+            leadStatus.url({ lead: leadId }),
+            { status: 'closed' },
+            { preserveScroll: true },
+        );
+    };
+
+    const handleReopen = (leadId: string) => {
+        router.patch(
+            leadStatus.url({ lead: leadId }),
+            { status: 'new' },
+            { preserveScroll: true },
+        );
+    };
+
+    const openNotes = (lead: LeadItem) => {
+        setSelectedNotesLead(lead);
+        setIsNotesOpen(true);
+    };
+
+    const openConvert = (lead: LeadItem) => {
+        setSelectedConvertLead(lead);
+        setIsConvertOpen(true);
+    };
+
+    const exportUrl = adminLeadsExport.url({
+        query: {
+            kind: filters.kind || undefined,
+            status: filters.status || undefined,
+            search: filters.search || undefined,
+        },
+    });
+
+    const hasFilters = Boolean(
+        searchTerm ||
+        filters.kind ||
+        (filters.status && filters.status !== 'all'),
+    );
+
+    const statusTabs = [
+        ...statuses.map((s) => ({
+            label: s.label,
+            count: counts[s.value as keyof typeof counts],
+            href: adminLeads.url({
+                query: {
+                    search: filters.search || undefined,
+                    kind: filters.kind || undefined,
+                    status: s.value,
+                },
+            }),
+            active: filters.status === s.value,
+        })),
+        {
+            label: 'All',
+            count: counts.all,
+            href: adminLeads.url({
+                query: {
+                    search: filters.search || undefined,
+                    kind: filters.kind || undefined,
+                    status: 'all',
+                },
+            }),
+            active: filters.status === 'all' || filters.status === '',
+        },
+    ];
+
+    const isNewTabEmpty =
+        filters.status === 'new' &&
+        leads.data.length === 0 &&
+        !searchTerm &&
+        !filters.kind;
+
+    return (
+        <AppShellLayout area="admin" activeKey="leads">
+            <Head title="Admin — Leads" />
+
+            <PageHead
+                eyebrow="Workspace"
+                title="Leads"
+                sub="Quote requests and consultation bookings from the website."
+                actions={
+                    <Button variant="secondary" size="compact" asChild>
+                        <a href={exportUrl} download>
+                            <Download className="size-4" />
+                            Export CSV
+                        </a>
+                    </Button>
+                }
+            />
+
+            <Shell aria-labelledby="leads-title">
+                <ShellHead
+                    title={
+                        <span
+                            id="leads-title"
+                            className="inline-flex items-center gap-2"
+                        >
+                            <Inbox className="size-4 text-primary" />
+                            Inquiries
+                        </span>
+                    }
+                    right={<SegLinks items={statusTabs} />}
+                />
+
+                <Inner className="p-3">
+                    {/* Toolbar */}
+                    <TableToolbar
+                        left={
+                            <>
+                                <SearchInput
+                                    value={searchTerm}
+                                    onChange={(e) =>
+                                        setSearchTerm(e.target.value)
+                                    }
+                                    onClear={() => setSearchTerm('')}
+                                    placeholder="Search name or email"
+                                />
+                                <FilterButton
+                                    label="Kind"
+                                    options={kinds}
+                                    value={filters.kind}
+                                    onSelect={(val) =>
+                                        handleFilterChange('kind', val)
+                                    }
+                                    allLabel="All kinds"
+                                />
+                                {hasFilters && (
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="compact"
+                                        onClick={handleClearFilters}
+                                        className="text-xs text-muted-foreground hover:text-foreground"
+                                    >
+                                        <X className="mr-1 size-3.5" />
+                                        Clear filters
+                                    </Button>
+                                )}
+                            </>
+                        }
+                    />
+
+                    {/* Leads Data List */}
+                    {leads.data.length > 0 ? (
+                        <div className="mt-3">
+                            {/* Column Header */}
+                            <div className="mb-2 hidden gap-4 rounded-[10px] bg-secondary/30 p-3 text-xs font-medium text-muted-foreground xl:grid xl:grid-cols-[minmax(160px,1.1fr)_minmax(0,1.4fr)_110px_minmax(150px,1fr)_176px]">
+                                <span>Contact</span>
+                                <span>Details</span>
+                                <span>Status</span>
+                                <span>Internal notes</span>
+                                <span className="sr-only text-right">
+                                    Actions
                                 </span>
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-3">
-                                <div className="w-40">
-                                    <Select
-                                        value={filters.kind || 'all'}
-                                        onValueChange={(val) =>
-                                            handleFilterChange('kind', val)
-                                        }
-                                    >
-                                        <SelectTrigger className="h-8 text-xs">
-                                            <SelectValue placeholder="All kinds" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="all">
-                                                All kinds
-                                            </SelectItem>
-                                            {kinds.map((k) => (
-                                                <SelectItem
-                                                    key={k.value}
-                                                    value={k.value}
-                                                >
-                                                    {k.label}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
+                            {/* Lead Cards */}
+                            <div className="overflow-hidden rounded-[10px] border border-border bg-card">
+                                {leads.data.map((lead) => (
+                                    <LeadRow
+                                        key={lead.id}
+                                        lead={lead}
+                                        onEditNotes={openNotes}
+                                        onMarkContacted={handleMarkContacted}
+                                        onConvert={openConvert}
+                                        onClose={handleClose}
+                                        onReopen={handleReopen}
+                                    />
+                                ))}
+                            </div>
 
-                                <div className="w-40">
-                                    <Select
-                                        value={filters.status || 'all'}
-                                        onValueChange={(val) =>
-                                            handleFilterChange('status', val)
-                                        }
-                                    >
-                                        <SelectTrigger className="h-8 text-xs">
-                                            <SelectValue placeholder="All statuses" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="all">
-                                                All statuses
-                                            </SelectItem>
-                                            {statuses.map((s) => (
-                                                <SelectItem
-                                                    key={s.value}
-                                                    value={s.value}
-                                                >
-                                                    {s.label}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
+                            {/* Pager */}
+                            <div className="mt-4">
+                                <Pager
+                                    from={leads.from}
+                                    to={leads.to}
+                                    total={leads.total}
+                                    prevUrl={leads.prev_page_url}
+                                    nextUrl={leads.next_page_url}
+                                    noun="leads"
+                                />
                             </div>
                         </div>
-                    </CardHeader>
-                </Card>
-
-                {/* Leads Table */}
-                <Card className="border-border bg-card">
-                    <CardContent className="p-0">
-                        <div className="overflow-x-auto">
-                            <Table>
-                                <TableHeader>
-                                    <TableRow className="border-border hover:bg-transparent">
-                                        <TableHead className="w-[120px]">
-                                            Kind
-                                        </TableHead>
-                                        <TableHead>Contact</TableHead>
-                                        <TableHead>
-                                            Details / Preference
-                                        </TableHead>
-                                        <TableHead className="w-[140px]">
-                                            Status
-                                        </TableHead>
-                                        <TableHead className="w-[100px]">
-                                            Notes
-                                        </TableHead>
-                                        <TableHead className="text-right">
-                                            Actions
-                                        </TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {leads.data.length === 0 ? (
-                                        <TableRow>
-                                            <TableCell
-                                                colSpan={6}
-                                                className="py-12 text-center text-sm text-muted-foreground"
-                                            >
-                                                No leads matching the selected
-                                                filters.
-                                            </TableCell>
-                                        </TableRow>
-                                    ) : (
-                                        leads.data.map((lead) => {
-                                            const isConverted =
-                                                lead.status === 'converted';
-
-                                            return (
-                                                <TableRow
-                                                    key={lead.id}
-                                                    className="border-border"
-                                                >
-                                                    <TableCell>
-                                                        <Badge
-                                                            variant={
-                                                                lead.kind ===
-                                                                'quote'
-                                                                    ? 'outline'
-                                                                    : 'secondary'
-                                                            }
-                                                            className="text-[11px]"
-                                                        >
-                                                            {lead.kindLabel}
-                                                        </Badge>
-                                                        <div className="mt-1 text-[10px] text-muted-foreground">
-                                                            {lead.createdAt}
-                                                        </div>
-                                                    </TableCell>
-
-                                                    <TableCell>
-                                                        <div className="font-medium text-foreground">
-                                                            {lead.name}
-                                                        </div>
-                                                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                                                            <Mail className="size-3" />
-                                                            {lead.email}
-                                                        </div>
-                                                        {lead.phone && (
-                                                            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                                                                <Phone className="size-3" />
-                                                                {lead.phone}
-                                                            </div>
-                                                        )}
-                                                        {lead.refCode && (
-                                                            <div className="mt-0.5 text-[10px] text-primary">
-                                                                Ref:{' '}
-                                                                {lead.refCode}
-                                                            </div>
-                                                        )}
-                                                    </TableCell>
-
-                                                    <TableCell>
-                                                        {lead.tierInterest && (
-                                                            <div className="text-xs font-medium text-foreground">
-                                                                Interest:{' '}
-                                                                <span className="text-primary">
-                                                                    {
-                                                                        lead.tierInterest
-                                                                    }
-                                                                </span>
-                                                            </div>
-                                                        )}
-                                                        {lead.preferredDate && (
-                                                            <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                                                                <Calendar className="size-3" />
-                                                                {
-                                                                    lead.preferredDate
-                                                                }{' '}
-                                                                (
-                                                                {lead.timeWindow ||
-                                                                    'Anytime'}
-                                                                ,{' '}
-                                                                {lead.format ||
-                                                                    'Video'}
-                                                                )
-                                                            </div>
-                                                        )}
-                                                        {lead.situation && (
-                                                            <p className="mt-1 line-clamp-2 max-w-sm text-xs text-muted-foreground">
-                                                                {lead.situation}
-                                                            </p>
-                                                        )}
-                                                    </TableCell>
-
-                                                    <TableCell>
-                                                        <Select
-                                                            value={lead.status}
-                                                            onValueChange={(
-                                                                val,
-                                                            ) =>
-                                                                handleStatusChange(
-                                                                    lead.id,
-                                                                    val,
-                                                                )
-                                                            }
-                                                        >
-                                                            <SelectTrigger className="h-7 text-xs">
-                                                                <SelectValue />
-                                                            </SelectTrigger>
-                                                            <SelectContent>
-                                                                {statuses.map(
-                                                                    (s) => (
-                                                                        <SelectItem
-                                                                            key={
-                                                                                s.value
-                                                                            }
-                                                                            value={
-                                                                                s.value
-                                                                            }
-                                                                        >
-                                                                            {
-                                                                                s.label
-                                                                            }
-                                                                        </SelectItem>
-                                                                    ),
-                                                                )}
-                                                            </SelectContent>
-                                                        </Select>
-                                                    </TableCell>
-
-                                                    <TableCell>
-                                                        <Button
-                                                            variant="ghost"
-                                                            size="sm"
-                                                            onClick={() =>
-                                                                openNotesDialog(
-                                                                    lead,
-                                                                )
-                                                            }
-                                                            className="h-7 px-2 text-xs"
-                                                        >
-                                                            <FileText className="mr-1 size-3.5" />
-                                                            {lead.notes
-                                                                ? 'Edit'
-                                                                : 'Add'}
-                                                        </Button>
-                                                    </TableCell>
-
-                                                    <TableCell className="text-right">
-                                                        {isConverted ? (
-                                                            <span className="flex items-center justify-end gap-1 text-xs font-medium text-emerald-500">
-                                                                <CheckCircle2 className="size-3.5" />
-                                                                Converted
-                                                            </span>
-                                                        ) : (
-                                                            <Button
-                                                                size="sm"
-                                                                variant="outline"
-                                                                className="h-7 text-xs"
-                                                                onClick={() =>
-                                                                    handleConvert(
-                                                                        lead.id,
-                                                                    )
-                                                                }
-                                                            >
-                                                                <UserPlus className="mr-1.5 size-3.5 text-primary" />
-                                                                Convert
-                                                            </Button>
-                                                        )}
-                                                    </TableCell>
-                                                </TableRow>
-                                            );
-                                        })
-                                    )}
-                                </TableBody>
-                            </Table>
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
-
-            {/* Notes Dialog */}
-            <Dialog
-                open={!!selectedLeadForNotes}
-                onOpenChange={(open) => !open && setSelectedLeadForNotes(null)}
-            >
-                <DialogContent>
-                    <form onSubmit={handleSaveNotes}>
-                        <DialogHeader>
-                            <DialogTitle>
-                                Lead Notes: {selectedLeadForNotes?.name}
-                            </DialogTitle>
-                            <DialogDescription>
-                                Internal notes visible to firm preparers and
-                                admins.
-                            </DialogDescription>
-                        </DialogHeader>
-
-                        <div className="py-4">
-                            <Textarea
-                                rows={4}
-                                placeholder="Enter follow-up details, tax situation notes..."
-                                value={notesText}
-                                onChange={(e) => setNotesText(e.target.value)}
+                    ) : isNewTabEmpty ? (
+                        <div className="py-8">
+                            <EmptyState
+                                icon={<Inbox className="size-5" />}
+                                title="No new leads"
+                                body="Quote requests and consultation bookings from the website land here."
+                                actions={
+                                    <Button
+                                        type="button"
+                                        variant="secondary"
+                                        onClick={() =>
+                                            handleFilterChange('status', 'all')
+                                        }
+                                    >
+                                        Show all leads
+                                    </Button>
+                                }
                             />
                         </div>
+                    ) : (
+                        <div className="py-8">
+                            <EmptyState
+                                icon={<Search className="size-5" />}
+                                title="No matching leads"
+                                body="Try adjusting your search terms or filter criteria."
+                                actions={
+                                    <Button
+                                        type="button"
+                                        variant="secondary"
+                                        onClick={handleClearFilters}
+                                    >
+                                        Clear filters
+                                    </Button>
+                                }
+                            />
+                        </div>
+                    )}
+                </Inner>
+            </Shell>
 
-                        <DialogFooter>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => setSelectedLeadForNotes(null)}
-                            >
-                                Cancel
-                            </Button>
-                            <Button type="submit" disabled={isSavingNotes}>
-                                {isSavingNotes ? 'Saving...' : 'Save Notes'}
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
-        </AdminLayout>
+            {/* Internal Notes Modal */}
+            <LeadNotesDialog
+                lead={selectedNotesLead}
+                open={isNotesOpen}
+                onOpenChange={setIsNotesOpen}
+            />
+
+            {/* Convert to Client Modal (D-12) */}
+            <ConvertLeadDialog
+                lead={selectedConvertLead}
+                open={isConvertOpen}
+                onOpenChange={setIsConvertOpen}
+                preparers={preparers}
+            />
+        </AppShellLayout>
     );
 }
