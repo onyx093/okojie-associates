@@ -2,12 +2,10 @@ import { createInertiaApp } from '@inertiajs/react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
-import AppLayout from '@/layouts/app-layout';
 import AppShellLayout from '@/layouts/app-shell-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import AuthScreenLayout from '@/layouts/auth-screen-layout';
 import SettingsShellLayout from '@/layouts/settings-shell-layout';
-import SettingsLayout from '@/layouts/settings/layout';
 import SiteLayout from '@/layouts/site-layout';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Okojie Online';
@@ -44,10 +42,8 @@ void createInertiaApp({
         }
 
         switch (true) {
-            case name === 'settings/profile' || name === 'settings/security':
-                return null;
             case name.startsWith('settings/'):
-                return [AppLayout, SettingsLayout];
+                return null;
             case name === 'auth/access' ||
                 name === 'auth/verify-email' ||
                 name === 'auth/two-factor-challenge' ||
