@@ -152,6 +152,7 @@ import '@/dev/fixtures/pages/admin-client-show';
 import '@/dev/fixtures/pages/admin-leads';
 import '@/dev/fixtures/pages/admin-referrals';
 import '@/dev/fixtures/pages/settings-profile';
+import '@/dev/fixtures/pages/settings-security';
 import { useAppearance, type Appearance } from '@/hooks/use-appearance';
 import { MarketingLayout } from '@/layouts/marketing-layout';
 import { cn } from '@/lib/utils';

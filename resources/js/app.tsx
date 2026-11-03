@@ -44,7 +44,7 @@ void createInertiaApp({
         }
 
         switch (true) {
-            case name === 'settings/profile':
+            case name === 'settings/profile' || name === 'settings/security':
                 return null;
             case name.startsWith('settings/'):
                 return [AppLayout, SettingsLayout];
