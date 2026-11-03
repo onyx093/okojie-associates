@@ -1,144 +1,190 @@
 import { Head, Link } from '@inertiajs/react';
-import {
-    AlertTriangle,
-    ArrowLeft,
-    Home,
-    RefreshCw,
-    ShieldAlert,
-} from 'lucide-react';
 import * as React from 'react';
 
-import { BrandLogo } from '@/components/brand-logo';
 import { Button } from '@/components/ui/button';
-import { contact, home, portal } from '@/routes';
+import { SiteLayout } from '@/layouts/site-layout';
+import { home, login } from '@/routes';
 
-interface ErrorPageProps {
+export interface ErrorPageProps {
     status: number;
 }
 
+interface ErrorConfig {
+    title: string;
+    description: string;
+    primaryLabel: string;
+    primaryHref?: string;
+    isPrimaryReload?: boolean;
+    secondaryLabel: string;
+    secondaryHref: string;
+}
+
+const ERROR_CONFIGS: Record<number, ErrorConfig> = {
+    404: {
+        title: 'We can’t find that page',
+        description:
+            'The link may be old or mistyped. Your documents and return are safe.',
+        primaryLabel: 'Back to home',
+        primaryHref: home.url(),
+        secondaryLabel: 'Client portal',
+        secondaryHref: login.url(),
+    },
+    403: {
+        title: 'Access restricted',
+        description:
+            'You don’t have permission to view this page or document. If you think this is a mistake, contact your preparer.',
+        primaryLabel: 'Back to home',
+        primaryHref: home.url(),
+        secondaryLabel: 'Client portal',
+        secondaryHref: login.url(),
+    },
+    419: {
+        title: 'Your session expired',
+        description:
+            'For your security, we sign you out after a period of inactivity. Refresh the page and try again.',
+        primaryLabel: 'Refresh page',
+        isPrimaryReload: true,
+        secondaryLabel: 'Back to home',
+        secondaryHref: home.url(),
+    },
+    500: {
+        title: 'Something went wrong on our end',
+        description:
+            'We’ve been notified and are looking into it. Please try again in a few minutes.',
+        primaryLabel: 'Try again',
+        isPrimaryReload: true,
+        secondaryLabel: 'Back to home',
+        secondaryHref: home.url(),
+    },
+    503: {
+        title: 'We’ll be right back',
+        description:
+            'We’re doing scheduled maintenance on the portal. It should only take a few minutes.',
+        primaryLabel: 'Refresh page',
+        isPrimaryReload: true,
+        secondaryLabel: 'Call the office',
+        secondaryHref: 'tel:+12155550142',
+    },
+};
+
+const DEFAULT_CONFIG: ErrorConfig = {
+    title: 'An unexpected error occurred',
+    description:
+        'We encountered an unexpected condition. Please try navigating back or returning to the home page.',
+    primaryLabel: 'Back to home',
+    primaryHref: home.url(),
+    secondaryLabel: 'Client portal',
+    secondaryHref: login.url(),
+};
+
 export default function ErrorPage({ status }: ErrorPageProps) {
-    const titles: Record<number, string> = {
-        404: 'Page Not Found',
-        403: 'Access Restricted',
-        419: 'Session Expired',
-        500: 'Internal Server Error',
-        503: 'Service Unavailable',
-    };
+    const config = ERROR_CONFIGS[status] ?? DEFAULT_CONFIG;
 
-    const descriptions: Record<number, string> = {
-        404: 'The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.',
-        403: 'You do not have authorization to view this page or document. If you believe this is in error, please contact your preparer.',
-        419: 'Your security token or login session has expired due to inactivity. Please refresh the page and try again.',
-        500: 'Something went wrong on our servers. Our support team has logged the issue and is looking into it.',
-        503: 'We are currently performing routine maintenance or updates. Please check back in a few minutes.',
+    const handleReload = () => {
+        if (typeof window !== 'undefined') {
+            window.location.reload();
+        }
     };
-
-    const title = titles[status] ?? 'An Error Occurred';
-    const description =
-        descriptions[status] ??
-        'An unexpected condition was encountered. Please try navigating back.';
 
     return (
-        <div className="flex min-h-screen flex-col bg-[#14151f] text-[#f4f5fa]">
-            <Head title={`${status}: ${title} | Okojie Online`}>
+        <SiteLayout noFooter={true} ctaBand={false}>
+            <Head title={`${status}: ${config.title} — Okojie Online`}>
                 <meta name="robots" content="noindex, nofollow" />
             </Head>
 
-            {/* Header */}
-            <header className="border-b border-[#2a2b3b] bg-[#14151f]/90 px-6 py-5 backdrop-blur-md">
-                <div className="mx-auto flex max-w-[1160px] items-center justify-between">
-                    <BrandLogo showSublabel={true} href={home.url()} />
-                    <Link
-                        href={home.url()}
-                        className="text-xs font-medium text-[#a3a6ba] transition-colors hover:text-white"
+            <main
+                id="main"
+                className="relative z-10 flex min-h-[calc(100vh-220px)] flex-1 items-center justify-center px-5 py-12 text-center"
+            >
+                <div className="mx-auto max-w-xl">
+                    <div
+                        id="e-code"
+                        aria-hidden="true"
+                        className="font-sans text-[clamp(96px,17vw,200px)] leading-[0.9] font-medium tracking-[-0.06em] text-transparent opacity-90 select-none [-webkit-text-stroke:1.5px_var(--color-text-primary,currentColor)]"
                     >
-                        Return to site
-                    </Link>
-                </div>
-            </header>
-
-            {/* Main error container */}
-            <main className="flex flex-1 items-center justify-center px-6 py-16 sm:py-24">
-                <div className="w-full max-w-lg rounded-[20px] border border-[#2a2b3b] bg-[#1c1d2a] p-8 text-center shadow-2xl sm:p-12">
-                    {/* Status Badge & Icon */}
-                    <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-[#4f63e8]/10 text-[#4f63e8]">
-                        {status === 403 ? (
-                            <ShieldAlert className="size-8 text-[#ef5b5b]" />
-                        ) : status === 419 ? (
-                            <RefreshCw className="size-8 text-[#f5b942]" />
-                        ) : (
-                            <AlertTriangle className="size-8" />
-                        )}
+                        {status}
                     </div>
 
-                    <div className="mt-5 inline-flex items-center rounded-full border border-[#2a2b3b] bg-[#181925] px-3.5 py-1 text-xs font-semibold text-[#a3a6ba]">
-                        HTTP Status {status}
-                    </div>
-
-                    <h1 className="mt-4 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                        {title}
+                    <h1
+                        id="e-title"
+                        className="mt-4 text-[clamp(28px,4vw,44px)] font-semibold tracking-[-0.035em] text-balance text-foreground"
+                    >
+                        {config.title}
                     </h1>
 
-                    <p className="mt-3 text-sm leading-relaxed text-[#a3a6ba] sm:text-base">
-                        {description}
+                    <p
+                        id="e-text"
+                        className="mx-auto mt-3 max-w-[46ch] text-[16.5px] leading-relaxed text-pretty text-muted-foreground"
+                    >
+                        {config.description}
                     </p>
 
-                    {/* Actions */}
-                    <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                        {status === 419 ? (
+                    <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
+                        {config.isPrimaryReload ? (
                             <Button
+                                id="e-primary"
                                 variant="primary"
-                                onClick={() => window.location.reload()}
-                                className="w-full sm:w-auto"
+                                size="lg"
+                                className="h-11 rounded-btn px-5 text-[15px]"
+                                onClick={handleReload}
                             >
-                                <RefreshCw className="mr-2 size-4" />
-                                Refresh Page
+                                {config.primaryLabel}
                             </Button>
                         ) : (
                             <Button
-                                variant="primary"
                                 asChild
-                                className="w-full sm:w-auto"
+                                variant="primary"
+                                size="lg"
+                                className="h-11 rounded-btn px-5 text-[15px]"
                             >
-                                <Link href={home.url()}>
-                                    <Home className="mr-2 size-4" />
-                                    Back to Home
+                                <Link
+                                    id="e-primary"
+                                    href={config.primaryHref ?? home.url()}
+                                >
+                                    {config.primaryLabel}
                                 </Link>
                             </Button>
                         )}
 
-                        <Button
-                            variant="outline"
-                            asChild
-                            className="w-full sm:w-auto"
-                        >
-                            <Link href={portal.url()}>
-                                <ArrowLeft className="mr-2 size-4" />
-                                Client Portal
-                            </Link>
-                        </Button>
+                        {config.secondaryHref.startsWith('tel:') ? (
+                            <Button
+                                asChild
+                                variant="secondary"
+                                size="lg"
+                                className="h-11 rounded-btn px-5 text-[15px]"
+                            >
+                                <a id="e-secondary" href={config.secondaryHref}>
+                                    {config.secondaryLabel}
+                                </a>
+                            </Button>
+                        ) : (
+                            <Button
+                                asChild
+                                variant="secondary"
+                                size="lg"
+                                className="h-11 rounded-btn px-5 text-[15px]"
+                            >
+                                <Link
+                                    id="e-secondary"
+                                    href={config.secondaryHref}
+                                >
+                                    {config.secondaryLabel}
+                                </Link>
+                            </Button>
+                        )}
                     </div>
 
-                    {/* Support note */}
-                    <p className="mt-8 border-t border-[#2a2b3b]/60 pt-6 text-xs text-[#a3a6ba]">
-                        Need assistance? Call{' '}
+                    <p className="mt-7 text-sm text-muted-foreground">
+                        Need help? Call{' '}
                         <a
-                            href="tel:2155550142"
-                            className="text-white hover:underline"
+                            href="tel:+12155550142"
+                            className="font-medium text-foreground hover:underline"
                         >
                             (215) 555-0142
-                        </a>{' '}
-                        or{' '}
-                        <Link
-                            href={contact.url()}
-                            className="text-[#4f63e8] hover:underline"
-                        >
-                            contact support
-                        </Link>
-                        .
+                        </a>
                     </p>
                 </div>
             </main>
-        </div>
+        </SiteLayout>
     );
 }
