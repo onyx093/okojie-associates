@@ -118,3 +118,9 @@ it('renders styleguide page-contact fixture states for guest and authed', functi
         ->assertNoSmoke()
         ->assertSeeIn('header[class] h1', 'Talk to a real person');
 });
+
+it('has no serious or critical accessibility issues on the contact page', function () {
+    visit('/contact')
+        ->on()->desktop()
+        ->assertNoAccessibilityIssues(1);
+});

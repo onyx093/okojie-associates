@@ -239,3 +239,29 @@ it('renders styleguide portal overview fixture states with no smoke errors', fun
         ->assertNoSmoke()
         ->assertSee('All done');
 });
+
+it('has no serious or critical accessibility issues on the portal overview page', function () {
+    $user = User::factory()->create([
+        'name' => 'Denise Robinson',
+        'email' => 'denise.a11y@example.com',
+        'password' => 'CorrectHorseBattery99!',
+        'two_factor_confirmed_at' => now(),
+        'tier' => Tier::Hybrid,
+    ]);
+
+    TaxReturn::factory()->create([
+        'user_id' => $user->id,
+        'tax_year' => 2026,
+        'status' => ReturnStatus::IntakeReceived,
+    ]);
+
+    visit('/login')
+        ->on()->desktop()
+        ->fill('#email', 'denise.a11y@example.com')
+        ->fill('#password', 'CorrectHorseBattery99!')
+        ->click('button[type="submit"]:has-text("Sign in")');
+
+    visit('/portal/overview')
+        ->on()->desktop()
+        ->assertNoAccessibilityIssues(1);
+});

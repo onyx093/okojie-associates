@@ -225,3 +225,37 @@ it('renders styleguide portal documents fixture states with no smoke errors', fu
         ->assertNoSmoke()
         ->assertSee('No documents yet');
 });
+
+it('has no serious or critical accessibility issues on the portal documents page', function () {
+    $user = User::factory()->create([
+        'name' => 'Denise Robinson',
+        'email' => 'denise.a11ydocs@example.com',
+        'password' => 'CorrectHorseBattery99!',
+        'two_factor_confirmed_at' => now(),
+        'tier' => Tier::Hybrid,
+    ]);
+
+    TaxReturn::factory()->create([
+        'user_id' => $user->id,
+        'tax_year' => 2026,
+        'status' => ReturnStatus::InPreparation,
+    ]);
+
+    Document::factory()->create([
+        'user_id' => $user->id,
+        'filename' => 'W2_2026_TempleUniversity.pdf',
+        'type' => DocType::W2,
+        'scan_status' => ScanStatus::Clean,
+        'size_bytes' => 219136,
+    ]);
+
+    visit('/login')
+        ->on()->desktop()
+        ->fill('#email', 'denise.a11ydocs@example.com')
+        ->fill('#password', 'CorrectHorseBattery99!')
+        ->click('button[type="submit"]:has-text("Sign in")');
+
+    visit('/portal/documents')
+        ->on()->desktop()
+        ->assertNoAccessibilityIssues(1);
+});

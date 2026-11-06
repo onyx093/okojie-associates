@@ -69,3 +69,9 @@ it('renders styleguide page-home fixture states including photo layer and submit
         ->assertNoSmoke()
         ->assertSee('Quote request received');
 });
+
+it('has no serious or critical accessibility issues on the home page', function () {
+    visit('/')
+        ->on()->desktop()
+        ->assertNoAccessibilityIssues(1);
+});

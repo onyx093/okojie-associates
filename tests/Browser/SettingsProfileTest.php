@@ -97,3 +97,31 @@ it('opens delete account confirmation dialog and allows cancellation', function 
 
     expect($user->fresh())->not->toBeNull();
 });
+
+it('shows only name, email, and avatar for client users without title or office (D-09)', function () {
+    $client = User::factory()->create([
+        'name' => 'Regular Taxpayer',
+        'email' => 'regular.client@example.com',
+        'title' => null,
+        'office' => null,
+        'password' => 'CorrectHorseBattery99!',
+        'two_factor_confirmed_at' => now(),
+    ]);
+
+    visit('/login')
+        ->on()->desktop()
+        ->assertNoSmoke()
+        ->fill('#email', 'regular.client@example.com')
+        ->fill('#password', 'CorrectHorseBattery99!')
+        ->click('button[type="submit"]:has-text("Sign in")');
+
+    visit('/settings/profile')
+        ->on()->desktop()
+        ->assertNoSmoke()
+        ->assertSeeIn('section[aria-labelledby="pf-t"]', 'Profile')
+        ->assertValue('#name', 'Regular Taxpayer')
+        ->assertValue('#email', 'regular.client@example.com')
+        ->assertPresent('input[type="file"]')
+        ->assertNotPresent('#title')
+        ->assertNotPresent('#office');
+});

@@ -1,6 +1,5 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
-@import './home.css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -30,7 +29,7 @@
     --secondary: #f4f5f7;
     --secondary-foreground: #0e1020;
     --muted: #f4f5f7;
-    --muted-foreground: #7e8398;
+    --muted-foreground: #666b80;
     --accent: #f4f5f7;
     --accent-foreground: #0e1020;
     --destructive: #b9322a;
@@ -45,10 +44,14 @@
     --sunken: #f4f5f7;
     --border-strong: rgb(16 19 40 / 0.13);
     --fg-2: #4b5066;
-    --fg-3: #7e8398;
+    --fg-3: #666b80;
     --brand-hover: #4253d6;
     --brand-soft: #eef0fe;
     --brand-text: #3446c9;
+    --accent-solid: #4f63e8;
+    --accent-hover: #4253d6;
+    --accent-soft: #eef0fe;
+    --accent-text: #3446c9;
     --success: #127a49;
     --success-soft: #e7f6ee;
     --warning: #a65a0b;
@@ -119,13 +122,6 @@
     --sidebar-accent-foreground: var(--foreground);
     --sidebar-border: var(--border);
     --sidebar-ring: var(--ring);
-
-    /* LEGACY ALIASES (delete in UI-36) */
-    --brand-press: #3446c9;
-    --star: #4f63e8;
-    --text-body: var(--fg-2);
-    --raised: var(--shell);
-    --shadow-card: var(--sh-card);
 }
 
 /* ───── Dark ───── */
@@ -143,7 +139,7 @@
     --secondary: #1a1a21;
     --secondary-foreground: #f2f3f7;
     --muted: #1a1a21;
-    --muted-foreground: #6f7286;
+    --muted-foreground: #8a8da0;
     --accent: #1a1a21;
     --accent-foreground: #f2f3f7;
     --destructive: #ff8a80;
@@ -156,10 +152,14 @@
     --sunken: #1a1a21;
     --border-strong: rgb(255 255 255 / 0.12);
     --fg-2: #a6a9ba;
-    --fg-3: #6f7286;
+    --fg-3: #8a8da0;
     --brand-hover: #7181f4;
     --brand-soft: rgb(110 126 245 / 0.15);
     --brand-text: #a8b2ff;
+    --accent-solid: #5e70f0;
+    --accent-hover: #7181f4;
+    --accent-soft: rgb(110 126 245 / 0.15);
+    --accent-text: #a8b2ff;
     --success: #5bd49a;
     --success-soft: rgb(60 200 130 / 0.12);
     --warning: #f2b266;
@@ -220,10 +220,6 @@
     --glass: rgb(255 255 255 / 0.05);
     --glass-ring: rgb(255 255 255 / 0.12);
     --sky-ink: #f2f3f7;
-
-    /* LEGACY ALIASES (delete in UI-36) */
-    --brand-press: #4f63e8;
-    --star: #5e70f0;
 }
 
 @theme inline {
@@ -257,6 +253,10 @@
     --color-brand-hover: var(--brand-hover);
     --color-brand-soft: var(--brand-soft);
     --color-brand: var(--brand-text);
+    --color-accent-solid: var(--accent-solid);
+    --color-accent-hover: var(--accent-hover);
+    --color-accent-soft: var(--accent-soft);
+    --color-accent-text: var(--accent-text);
     --color-success: var(--success);
     --color-success-soft: var(--success-soft);
     --color-warning: var(--warning);
@@ -315,15 +315,6 @@
     /* Containers */
     --container-site: 1200px;
     --container-app: 1280px;
-
-    /* LEGACY ALIASES (delete in UI-36) */
-    --color-brand-press: var(--brand-press);
-    --color-body: var(--text-body);
-    --color-raised: var(--raised);
-    --color-star: var(--star);
-    --radius-pill: 999px;
-    --tracking-display: -0.035em;
-    --tracking-heading: -0.03em;
 }
 
 @layer base {
@@ -352,5 +343,23 @@
     }
     :focus-visible {
         @apply rounded-md outline-2 outline-offset-2 outline-primary;
+    }
+
+    html[data-compact-tables='true'] [data-slot='table'] td,
+    html[data-compact-tables='true'] table:not([data-compact='false']) td {
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+    }
+    html[data-compact-tables='true'] [data-slot='table'] th,
+    html[data-compact-tables='true'] table:not([data-compact='false']) th {
+        height: 2.25rem;
+    }
+
+    html[data-reduce-motion='true'] *,
+    html[data-reduce-motion='true'] *::before,
+    html[data-reduce-motion='true'] *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
     }
 }

@@ -61,3 +61,9 @@ it('renders styleguide page-pricing fixture states for guest and authed', functi
         ->assertNoSmoke()
         ->assertSee('Current');
 });
+
+it('has no serious or critical accessibility issues on the pricing page', function () {
+    visit('/pricing')
+        ->on()->desktop()
+        ->assertNoAccessibilityIssues(1);
+});

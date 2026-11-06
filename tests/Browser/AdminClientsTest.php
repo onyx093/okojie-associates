@@ -276,3 +276,22 @@ it('renders styleguide admin clients fixture states cleanly', function () {
         ->assertNoSmoke()
         ->assertSee('No data yet');
 });
+
+it('has no serious or critical accessibility issues on the admin clients directory page', function () {
+    $admin = User::factory()->admin()->create([
+        'name' => 'Admin Staff A11y',
+        'email' => 'admin.a11y@example.com',
+        'password' => 'CorrectHorseBattery99!',
+        'two_factor_confirmed_at' => now(),
+    ]);
+
+    visit('/login')
+        ->on()->desktop()
+        ->fill('#email', 'admin.a11y@example.com')
+        ->fill('#password', 'CorrectHorseBattery99!')
+        ->click('button[type="submit"]:has-text("Sign in")');
+
+    visit('/admin/clients')
+        ->on()->desktop()
+        ->assertNoAccessibilityIssues(1);
+});

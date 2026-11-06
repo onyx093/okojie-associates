@@ -67,3 +67,9 @@ it('renders styleguide page-sign-in fixture states cleanly', function () {
         ->assertNoSmoke()
         ->assertSeeIn('[role="alert"]', "That email and password don't match. Check them and try again.");
 });
+
+it('has no serious or critical accessibility issues on the sign in page', function () {
+    visit('/login')
+        ->on()->desktop()
+        ->assertNoAccessibilityIssues(1);
+});

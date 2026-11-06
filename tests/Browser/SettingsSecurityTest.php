@@ -139,4 +139,12 @@ it('renders styleguide page-settings-security fixture states cleanly', function 
         ->assertNoSmoke()
         ->assertSeeIn('section[aria-labelledby="mfa-t"] span[data-slot="badge"]', 'Off')
         ->assertSeeIn('section[aria-labelledby="mfa-t"]', 'Set up');
+
+    // State 3: Features Disabled (Password & Current Session Only)
+    visit('/dev/styleguide?fixture=page-settings-security&state=3')
+        ->on()->desktop()
+        ->assertNoSmoke()
+        ->assertSeeIn('#pw-t', 'Update password')
+        ->assertMissing('section[aria-labelledby="mfa-t"]')
+        ->assertSeeIn('section[aria-labelledby="ss-t"]', 'Signed-in devices');
 });
