@@ -71,7 +71,7 @@ class ReferralController extends Controller
                 'statusLabel' => $r->status->label(),
                 'rewardCents' => $r->reward_cents,
                 'formattedReward' => $r->reward_cents ? '$'.number_format($r->reward_cents / 100, 2) : '—',
-                'canReward' => $r->status !== ReferralStatus::Rewarded,
+                'canReward' => $r->status === ReferralStatus::Filed,
                 'createdAt' => $r->created_at?->format('M j, Y g:i A'),
             ]);
 

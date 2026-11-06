@@ -1,6 +1,7 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { AlertTriangle, Camera, User as UserIcon } from 'lucide-react';
 import * as React from 'react';
+import { toast } from 'sonner';
 
 import { Avatar } from '@/components/primitives/avatar';
 import { Field } from '@/components/primitives/field';
@@ -53,6 +54,8 @@ export default function Profile({
     const [uploadingAvatar, setUploadingAvatar] = React.useState(false);
     const [removingAvatar, setRemovingAvatar] = React.useState(false);
 
+    const passwordInputRef = React.useRef<HTMLInputElement>(null);
+
     const [name, setName] = React.useState(user.name);
     const [title, setTitle] = React.useState(user.title ?? '');
     const [email, setEmail] = React.useState(user.email);
@@ -64,6 +67,11 @@ export default function Profile({
     const [deletePassword, setDeletePassword] = React.useState('');
     const [isDeleting, setIsDeleting] = React.useState(false);
     const [deleteError, setDeleteError] = React.useState<string | null>(null);
+
+    const isStaff =
+        user.role === 'admin' ||
+        user.role === 'preparer' ||
+        Boolean(user.title || user.office);
 
     React.useEffect(() => {
         setName(user.name);
@@ -110,14 +118,15 @@ export default function Profile({
             profileUpdate.url(),
             {
                 name,
-                title: title.trim() || null,
+                title: isStaff ? title.trim() || null : null,
                 email,
-                office: office || null,
+                office: isStaff ? office || null : null,
             },
             {
                 preserveScroll: true,
                 onSuccess: () => {
                     setIsSubmitting(false);
+                    toast.success('Profile saved');
                 },
                 onError: (errs) => {
                     setIsSubmitting(false);
@@ -138,6 +147,7 @@ export default function Profile({
             onError: (errs) => {
                 setIsDeleting(false);
                 setDeleteError(errs.password ?? 'Failed to delete account.');
+                passwordInputRef.current?.focus();
             },
             onSuccess: () => {
                 setIsDeleting(false);
@@ -145,8 +155,6 @@ export default function Profile({
             },
         });
     };
-
-    const isStaff = user.role === 'admin' || user.role === 'preparer';
 
     return (
         <SettingsShellLayout activeTab="profile">
@@ -215,7 +223,49 @@ export default function Profile({
 
                     {/* Profile Form */}
                     <form onSubmit={handleProfileSubmit} className="space-y-4">
-                        <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
+                        {isStaff ? (
+                            <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
+                                <Field
+                                    label="Name"
+                                    htmlFor="name"
+                                    error={errors.name}
+                                >
+                                    <Input
+                                        id="name"
+                                        name="name"
+                                        value={name}
+                                        onChange={(e) =>
+                                            setName(e.target.value)
+                                        }
+                                        autoComplete="name"
+                                        required
+                                    />
+                                </Field>
+
+                                <Field
+                                    label={
+                                        <span>
+                                            Title{' '}
+                                            <span className="font-normal text-muted-foreground">
+                                                (optional)
+                                            </span>
+                                        </span>
+                                    }
+                                    htmlFor="title"
+                                    error={errors.title}
+                                >
+                                    <Input
+                                        id="title"
+                                        name="title"
+                                        value={title}
+                                        onChange={(e) =>
+                                            setTitle(e.target.value)
+                                        }
+                                        placeholder="e.g. Enrolled Agent"
+                                    />
+                                </Field>
+                            </div>
+                        ) : (
                             <Field
                                 label="Name"
                                 htmlFor="name"
@@ -230,28 +280,7 @@ export default function Profile({
                                     required
                                 />
                             </Field>
-
-                            <Field
-                                label={
-                                    <span>
-                                        Title{' '}
-                                        <span className="font-normal text-muted-foreground">
-                                            (optional)
-                                        </span>
-                                    </span>
-                                }
-                                htmlFor="title"
-                                error={errors.title}
-                            >
-                                <Input
-                                    id="title"
-                                    name="title"
-                                    value={title}
-                                    onChange={(e) => setTitle(e.target.value)}
-                                    placeholder="e.g. Enrolled Agent"
-                                />
-                            </Field>
-                        </div>
+                        )}
 
                         <Field
                             label="Email address"
@@ -271,7 +300,7 @@ export default function Profile({
                             />
                         </Field>
 
-                        {offices.length > 0 && (
+                        {isStaff && offices.length > 0 && (
                             <Field
                                 label="Office"
                                 htmlFor="office"
@@ -409,6 +438,7 @@ export default function Profile({
                             </label>
                             <Input
                                 id="delete-password"
+                                ref={passwordInputRef}
                                 type="password"
                                 value={deletePassword}
                                 onChange={(e) =>
@@ -438,6 +468,7 @@ export default function Profile({
                                 type="submit"
                                 variant="destructive"
                                 disabled={isDeleting}
+                                data-test="confirm-delete-user-button"
                             >
                                 {isDeleting ? 'Deleting...' : 'Delete account'}
                             </Button>

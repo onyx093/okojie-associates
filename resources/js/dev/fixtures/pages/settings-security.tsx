@@ -104,5 +104,21 @@ register({
                 </React.Suspense>
             ),
         },
+        {
+            label: 'Features Disabled (Password & Current Session Only)',
+            render: () => (
+                <React.Suspense fallback={<div>Loading...</div>}>
+                    <Security
+                        canManageTwoFactor={false}
+                        twoFactorEnabled={false}
+                        canManagePasskeys={false}
+                        passkeys={[]}
+                        passwordChangedAt={null}
+                        passwordRules="min:12"
+                        sessions={[SAMPLE_SESSIONS[0]]}
+                    />
+                </React.Suspense>
+            ),
+        },
     ],
 });

@@ -21,18 +21,6 @@ import { toast } from 'sonner';
 
 import { BrandLogo } from '@/components/brand-logo';
 import {
-    AddOnCards,
-    AddOnTable,
-    FaqList,
-    HowItWorks,
-    OfficeGrid,
-    ReferralBanner,
-    StatsStrip,
-    TestimonialCarousel,
-    TierGrid,
-    VideoLibrary,
-} from '@/components/marketing';
-import {
     AppIcon,
     Avatar,
     Button,
@@ -156,28 +144,8 @@ import '@/dev/fixtures/pages/settings-security';
 import '@/dev/fixtures/pages/settings-appearance';
 import '@/dev/fixtures/pages/error';
 import { useAppearance, type Appearance } from '@/hooks/use-appearance';
-import { MarketingLayout } from '@/layouts/marketing-layout';
+import { SiteLayout } from '@/layouts/site-layout';
 import { cn } from '@/lib/utils';
-import type {
-    AddOnItem,
-    FaqItem,
-    OfficeItem,
-    StatItem,
-    StepItem,
-    TestimonialItem,
-    TierItem,
-    VideoGroup,
-} from '@/types/marketing';
-
-interface StyleguideProps {
-    tiers?: TierItem[];
-    addons?: AddOnItem[];
-    faqs?: FaqItem[];
-    testimonials?: TestimonialItem[];
-    videos?: VideoGroup[];
-    steps?: StepItem[];
-    offices?: OfficeItem[];
-}
 
 type ViewportPreset = '390' | '768' | '1024' | '1440' | 'full';
 
@@ -188,218 +156,6 @@ const VIEWPORT_WIDTHS: Record<ViewportPreset, string> = {
     '1440': 'max-w-[1440px]',
     full: 'max-w-none',
 };
-
-const fallbackTiers: TierItem[] = [
-    {
-        slug: 'upload_and_go',
-        name: 'Upload & Go',
-        tagline: 'Fully remote, start to finish',
-        price_range: 'starting at $150–$225',
-        price_min: 150,
-        price_max: 225,
-        description:
-            'Book online, upload your documents to the secure portal, and a credentialed preparer handles the rest. Review by video or phone, e-sign, and e-file — no office visit required.',
-        features: [
-            'Secure portal document upload',
-            'Preparer-prepared federal + state return',
-            'Review by video or phone',
-            'IRS-compliant e-signature (Form 8879)',
-            'E-file and online payment',
-        ],
-        best_for:
-            'W-2 households, students, gig workers, and out-of-area clients',
-        cta: 'Choose Upload & Go',
-    },
-    {
-        slug: 'hybrid',
-        name: 'Hybrid',
-        tagline: 'Drop off or upload — review in office or by video',
-        price_range: 'starting at $225–$350',
-        price_min: 225,
-        price_max: 350,
-        description:
-            'The best of both worlds. Bring your documents to a Philadelphia or Baltimore office, or upload them online. Sit down with your preparer in person or meet by video.',
-        features: [
-            'In-office drop-off or secure upload',
-            'In-person or video review',
-            'EITC and Child Tax Credit maximization',
-            'Prior-year comparison',
-            'IRS-compliant e-signature and e-file',
-        ],
-        best_for: 'Families, EITC/CTC filers, and first-time clients',
-        cta: 'Choose Hybrid',
-    },
-    {
-        slug: 'premium_remote',
-        name: 'Premium Remote',
-        tagline: 'A dedicated preparer, year-round',
-        price_range: 'starting at $400–$900',
-        price_min: 400,
-        price_max: 900,
-        description:
-            'For complex returns and ongoing strategy. A dedicated preparer handles Schedule C/E, multi-state filings, and year-round planning so there are no surprises.',
-        features: [
-            'Dedicated preparer',
-            'Schedule C and Schedule E support',
-            'Multi-state (PA / MD / NJ / DE)',
-            'Quarterly estimates and year-round planning',
-            'Priority support',
-        ],
-        best_for: 'Self-employed, landlords, and small business owners',
-        cta: 'Choose Premium Remote',
-    },
-];
-
-const fallbackAddons: AddOnItem[] = [
-    {
-        slug: 'prior_year_amendments',
-        name: 'Prior-year amendments',
-        description:
-            'Amend a previously filed return to claim missed credits or correct errors.',
-        price: '$150–$500',
-    },
-    {
-        slug: 'irs_notice_response',
-        name: 'IRS notice response',
-        description:
-            'We read the notice, respond on your behalf, and keep you informed.',
-        price: '$125–$400',
-    },
-    {
-        slug: 'itin_applications',
-        name: 'ITIN applications',
-        description:
-            'New or renewed ITIN applications with certified documentation review.',
-        price: '$150–$300',
-    },
-    {
-        slug: 'bookkeeping',
-        name: 'Bookkeeping',
-        description:
-            'Monthly bookkeeping for small businesses and self-employed clients.',
-        price: '$100–$500',
-    },
-    {
-        slug: 'quarterly_estimates',
-        name: 'Quarterly estimates',
-        description:
-            'Estimated tax calculations and payment reminders each quarter.',
-        price: '$75–$250',
-    },
-];
-
-const fallbackFaqs: FaqItem[] = [
-    {
-        question: 'Do I have to come into an office?',
-        answer: 'No. Upload & Go and Premium Remote are fully remote: you upload documents to your secure portal, review by video or phone, and e-sign. Hybrid lets you drop off documents or meet in person at one of our Philadelphia or Baltimore offices if you prefer.',
-    },
-    {
-        question: 'How do I send my documents securely?',
-        answer: "Through your private client portal. Files are encrypted in transit and at rest and are visible only to you and your preparer. Please don't send W-2s, IDs, or Social Security numbers by regular email or text.",
-    },
-    {
-        question: 'Is the e-signature legally valid?',
-        answer: "Yes. We use IRS Form 8879 (IRS e-file Signature Authorization), which the IRS permits for electronically filed returns. You'll review your return and sign electronically in your portal before we file.",
-    },
-];
-
-const fallbackTestimonials: TestimonialItem[] = [
-    {
-        stars: 5,
-        quote: 'I have been coming to Okojie for years. This year I did everything online from my phone and still talked to my preparer. Same people, way less hassle.',
-        name: 'Denise R.',
-        location: 'Germantown, Philadelphia',
-    },
-    {
-        stars: 5,
-        quote: 'They caught a credit my old preparer missed and handled an IRS letter for me. Worth every penny.',
-        name: 'Marcus T.',
-        location: 'Baltimore, MD',
-    },
-    {
-        stars: 5,
-        quote: 'I am self-employed with income in three states. The Premium Remote tier made it painless and I finally understand my quarterly estimates.',
-        name: 'Priya S.',
-        location: 'Cherry Hill, NJ',
-    },
-];
-
-const fallbackSteps: StepItem[] = [
-    {
-        step: 1,
-        title: 'Book',
-        body: 'Choose a service tier and book online in minutes.',
-    },
-    {
-        step: 2,
-        title: 'Upload',
-        body: 'Securely upload your documents to your private portal.',
-    },
-    {
-        step: 3,
-        title: 'Prepare',
-        body: 'A credentialed preparer builds your federal and state return.',
-    },
-    {
-        step: 4,
-        title: 'Review & e-sign',
-        body: 'Review your return by video or phone, then sign electronically (Form 8879).',
-    },
-    {
-        step: 5,
-        title: 'E-file',
-        body: 'We e-file your return and you pay online. Track every step in your portal.',
-    },
-];
-
-const fallbackOffices: OfficeItem[] = [
-    {
-        city: 'Philadelphia, PA',
-        address: '5601 Germantown Ave',
-        phone: '(215) 555-0142',
-        hours: 'Mon–Fri 9am–6pm · Sat 10am–2pm',
-    },
-    {
-        city: 'Philadelphia, PA',
-        address: '2301 N. Broad St',
-        phone: '(215) 555-0178',
-        hours: 'Mon–Fri 9am–6pm',
-    },
-    {
-        city: 'Philadelphia, PA',
-        address: '6300 W. Chelten Ave',
-        phone: '(215) 555-0193',
-        hours: 'Mon–Fri 9am–5pm · Sat 10am–1pm',
-    },
-    {
-        city: 'Baltimore, MD',
-        address: '4100 Liberty Heights Ave',
-        phone: '(410) 555-0166',
-        hours: 'Mon–Fri 9am–6pm',
-    },
-];
-
-const fallbackVideos: VideoGroup[] = [
-    {
-        category: 'Getting Started',
-        videos: [
-            {
-                id: 'how-it-works',
-                title: 'How Okojie Online Works',
-                description:
-                    'A two-minute walkthrough of the online service line — from booking to e-file.',
-                url: null,
-            },
-            {
-                id: 'choosing-tier',
-                title: 'Choosing the Right Service Tier',
-                description:
-                    'Upload & Go, Hybrid, or Premium Remote? Here is how to pick.',
-                url: null,
-            },
-        ],
-    },
-];
 
 interface SampleInvoiceRow {
     id: string;
@@ -473,15 +229,7 @@ function FixtureCard({ fixture }: { fixture: FixtureDefinition }) {
     );
 }
 
-export default function Styleguide({
-    tiers = fallbackTiers,
-    addons = fallbackAddons,
-    faqs = fallbackFaqs,
-    testimonials = fallbackTestimonials,
-    videos = fallbackVideos,
-    steps = fallbackSteps,
-    offices = fallbackOffices,
-}: StyleguideProps) {
+export default function Styleguide() {
     const { appearance, resolvedAppearance, updateAppearance } =
         useAppearance();
     const [viewport, setViewport] = React.useState<ViewportPreset>('full');
@@ -556,19 +304,12 @@ export default function Styleguide({
         });
     }, [searchQuery, statusFilter]);
 
-    const sampleStats: StatItem[] = [
-        { value: '26+', label: 'Years in business' },
-        { value: '40,000+', label: 'Returns filed' },
-        { value: '12', label: 'Credentialed preparers' },
-        { value: '4', label: 'Offices in PA & MD' },
-    ];
-
     if (isolatedFixtureNode) {
         return <>{isolatedFixtureNode}</>;
     }
 
     return (
-        <MarketingLayout>
+        <SiteLayout>
             <Head title="Design System & Component Styleguide — Dev Only" />
             <SkipLink target="#styleguide-main" />
 
@@ -1728,33 +1469,7 @@ export default function Styleguide({
                         </div>
                     )}
                 </section>
-
-                {/* Section 11: Marketing Components Reference */}
-                <section className="mb-14 flex flex-col gap-12">
-                    <div className="flex items-center justify-between border-t border-border pt-10">
-                        <div>
-                            <Eyebrow>Marketing Components</Eyebrow>
-                            <h2 className="mt-1 text-xl font-semibold text-foreground">
-                                11. Shared Marketing Sections
-                            </h2>
-                        </div>
-                        <Chip tone="neutral">Migrated in UI-05…UI-12</Chip>
-                    </div>
-
-                    <TierGrid tiers={tiers} featuredSlug="hybrid" />
-                    <StatsStrip stats={sampleStats} />
-                    <HowItWorks steps={steps} />
-                    <TestimonialCarousel testimonials={testimonials} />
-                    <div className="grid grid-cols-1 gap-8">
-                        <AddOnTable addOns={addons} />
-                        <AddOnCards addOns={addons} />
-                    </div>
-                    <OfficeGrid offices={offices} />
-                    <VideoLibrary groups={videos} />
-                    <ReferralBanner />
-                    <FaqList faqs={faqs} defaultOpenIndices={[0]} />
-                </section>
             </div>
-        </MarketingLayout>
+        </SiteLayout>
     );
 }

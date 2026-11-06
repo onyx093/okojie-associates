@@ -73,7 +73,7 @@ export function SkipLink({ href = '#main' }: { href?: string }) {
     return (
         <a
             href={href}
-            className="focus:bg-accent-solid sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-100 focus:rounded-lg focus:px-3.5 focus:py-2 focus:text-[13px] focus:font-medium focus:text-white focus:shadow-card print:hidden"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-100 focus:rounded-lg focus:bg-accent-solid focus:px-3.5 focus:py-2 focus:text-[13px] focus:font-medium focus:text-white focus:shadow-card print:hidden"
         >
             Skip to content
         </a>
@@ -98,7 +98,7 @@ export function SiteBrandMark({
                     ? 'size-7 rounded-lg text-[13px]'
                     : 'size-[30px] rounded-[9px] text-[14px] shadow-[0_6px_16px_-4px_rgb(79_99_232/0.55),inset_0_1px_0_rgb(255_255_255/0.35)]',
                 tone === 'dark'
-                    ? 'dark:bg-accent-solid bg-[#101328]'
+                    ? 'bg-[#101328] dark:bg-accent-solid'
                     : 'bg-accent-solid',
                 className,
             )}
@@ -193,7 +193,7 @@ export function SiteNav({
                                 {active && (
                                     <span
                                         aria-hidden="true"
-                                        className="bg-accent-solid size-[5px] rounded-full"
+                                        className="size-[5px] rounded-full bg-accent-solid"
                                     />
                                 )}
                                 {item.label}
@@ -291,7 +291,7 @@ export function SiteNav({
                                                     className={cn(
                                                         'flex h-10 items-center justify-between rounded-[10px] px-3 font-mono text-[12px] tracking-[0.06em] uppercase transition-colors',
                                                         active
-                                                            ? 'bg-accent-soft text-accent-fg font-medium'
+                                                            ? 'text-accent-fg bg-accent-soft font-medium'
                                                             : 'text-foreground/80 hov:hover:bg-sunken hov:hover:text-foreground',
                                                     )}
                                                 >
@@ -299,7 +299,7 @@ export function SiteNav({
                                                     {active && (
                                                         <span
                                                             aria-hidden="true"
-                                                            className="bg-accent-solid size-1.5 rounded-full"
+                                                            className="size-1.5 rounded-full bg-accent-solid"
                                                         />
                                                     )}
                                                 </Link>

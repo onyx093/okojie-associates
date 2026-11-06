@@ -18,8 +18,8 @@ it('renders 403 access restricted error page', function () {
         ->on()->desktop()
         ->assertNoSmoke()
         ->assertSeeIn('#e-code', '403')
-        ->assertSeeIn('#e-title', 'Access restricted')
-        ->assertSeeIn('#e-text', 'You don’t have permission to view this page or document.')
+        ->assertSeeIn('#e-title', 'You don’t have access to this page')
+        ->assertSeeIn('#e-text', 'This page is only available to the right account.')
         ->assertSeeIn('#e-primary', 'Back to home')
         ->assertSeeIn('#e-secondary', 'Client portal');
 });

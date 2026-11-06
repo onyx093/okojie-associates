@@ -32,7 +32,7 @@ register({
             ),
         },
         {
-            label: 'Client Profile (No offices)',
+            label: 'Client Profile (Streamlined D-09)',
             render: () => (
                 <React.Suspense fallback={<div>Loading...</div>}>
                     <Profile
@@ -51,6 +51,18 @@ register({
                         mustVerifyEmail={true}
                         offices={SAMPLE_OFFICES}
                         status="verification-link-sent"
+                    />
+                </React.Suspense>
+            ),
+        },
+        {
+            label: 'Profile Saved (Confirmation State)',
+            render: () => (
+                <React.Suspense fallback={<div>Loading...</div>}>
+                    <Profile
+                        mustVerifyEmail={false}
+                        offices={SAMPLE_OFFICES}
+                        status="profile-updated"
                     />
                 </React.Suspense>
             ),

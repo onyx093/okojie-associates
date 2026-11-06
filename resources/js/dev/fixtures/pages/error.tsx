@@ -18,7 +18,7 @@ register({
             ),
         },
         {
-            label: '403 — Access Restricted',
+            label: '403 — You don’t have access',
             render: () => (
                 <React.Suspense fallback={<div>Loading...</div>}>
                     <ErrorPage status={403} />

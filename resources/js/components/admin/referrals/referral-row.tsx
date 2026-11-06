@@ -26,8 +26,7 @@ function resolveStatusTone(status: string): StatusTone {
 
 export function ReferralRow({ referral, onReward }: ReferralRowProps) {
     const isRewarded = referral.status === 'rewarded';
-    const canMarkRewarded =
-        (referral.canReward || referral.status === 'filed') && !isRewarded;
+    const canMarkRewarded = referral.canReward && !isRewarded;
     const tone = resolveStatusTone(referral.status);
 
     return (
@@ -80,7 +79,7 @@ export function ReferralRow({ referral, onReward }: ReferralRowProps) {
             </td>
 
             {/* Reward */}
-            <td className="px-3 py-3 font-mono text-xs font-semibold text-foreground tabular-nums">
+            <td className="px-3 py-3 text-right font-mono text-xs font-semibold text-foreground tabular-nums">
                 {referral.formattedReward}
             </td>
 

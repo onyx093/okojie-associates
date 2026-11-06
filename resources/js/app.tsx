@@ -2,8 +2,8 @@ import { createInertiaApp } from '@inertiajs/react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
+import { DisplayPrefsProvider } from '@/hooks/use-display-prefs';
 import AppShellLayout from '@/layouts/app-shell-layout';
-import AuthLayout from '@/layouts/auth-layout';
 import AuthScreenLayout from '@/layouts/auth-screen-layout';
 import SettingsShellLayout from '@/layouts/settings-shell-layout';
 import SiteLayout from '@/layouts/site-layout';
@@ -17,8 +17,6 @@ export const v2Layouts = {
     settings: SettingsShellLayout,
 } as const;
 
-const migratedV2Pages = new Set<string>();
-
 void createInertiaApp({
     title: (title) =>
         title
@@ -26,43 +24,19 @@ void createInertiaApp({
                 ? title
                 : `${title} | ${appName}`
             : 'Okojie & Associates, Inc. — Okojie Online Tax Preparation',
-    layout: (name) => {
-        if (migratedV2Pages.has(name)) {
-            if (name.startsWith('settings/')) {
-                return SettingsShellLayout;
-            }
-            if (name.startsWith('auth/')) {
-                return AuthScreenLayout;
-            }
-            if (name.startsWith('portal/') || name.startsWith('admin/')) {
-                return AppShellLayout;
-            }
-
-            return SiteLayout;
-        }
-
-        switch (true) {
-            case name.startsWith('settings/'):
-                return null;
-            case name === 'auth/access' ||
-                name === 'auth/verify-email' ||
-                name === 'auth/two-factor-challenge' ||
-                name === 'auth/forgot-password' ||
-                name === 'auth/reset-password' ||
-                name === 'auth/confirm-password':
-                return null;
-            case name.startsWith('auth/'):
-                return AuthLayout;
-            default:
-                return null;
-        }
-    },
+    layout: () => null,
     strictMode: true,
-    withApp(app) {
+    withApp(app, options) {
+        const page = options?.page as
+            | { props?: { auth?: { user?: { preferences?: any } } } }
+            | undefined;
+        const initialPreferences = page?.props?.auth?.user?.preferences;
         return (
             <TooltipProvider delayDuration={0}>
-                {app}
-                <Toaster />
+                <DisplayPrefsProvider initialPreferences={initialPreferences}>
+                    {app}
+                    <Toaster />
+                </DisplayPrefsProvider>
             </TooltipProvider>
         );
     },

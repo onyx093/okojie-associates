@@ -30,9 +30,9 @@ const ERROR_CONFIGS: Record<number, ErrorConfig> = {
         secondaryHref: login.url(),
     },
     403: {
-        title: 'Access restricted',
+        title: 'You don’t have access to this page',
         description:
-            'You don’t have permission to view this page or document. If you think this is a mistake, contact your preparer.',
+            'This page is only available to the right account. If you think this is a mistake, contact the office.',
         primaryLabel: 'Back to home',
         primaryHref: home.url(),
         secondaryLabel: 'Client portal',

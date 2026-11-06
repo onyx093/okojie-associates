@@ -117,10 +117,12 @@ export function StatusChip({
     tone,
     children,
     dot = true,
+    className,
 }: {
     tone: 'ok' | 'warn' | 'accent' | 'neutral';
     children: React.ReactNode;
     dot?: boolean;
+    className?: string;
 }) {
     const tones = {
         ok: 'bg-ok-soft text-ok-fg',
@@ -135,6 +137,7 @@ export function StatusChip({
             className={cn(
                 'inline-flex h-[22px] items-center gap-[5px] rounded-full px-2 text-xs font-medium whitespace-nowrap',
                 tones[tone],
+                className,
             )}
         >
             {dot && <span className="size-1.5 rounded-full bg-current" />}

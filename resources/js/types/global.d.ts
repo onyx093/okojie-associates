@@ -22,7 +22,6 @@ declare module '@inertiajs/core' {
             navCounts?: NavCountsSharedProp;
             honeypot?: HoneypotSharedProp;
             cspNonce?: string | null;
-            sidebarOpen: boolean;
             [key: string]: unknown;
         };
     }

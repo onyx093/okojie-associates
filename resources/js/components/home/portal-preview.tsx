@@ -114,7 +114,7 @@ export function PortalPreview({ className }: { className?: string }) {
                     >
                         <div className="relative grid grid-cols-5">
                             <span className="absolute top-2.5 right-[10%] left-[10%] h-0.5 rounded bg-border-strong" />
-                            <span className="bg-accent-solid absolute top-2.5 left-[10%] h-0.5 w-[40%] rounded" />
+                            <span className="absolute top-2.5 left-[10%] h-0.5 w-[40%] rounded bg-accent-solid" />
                             {PREVIEW_STEPS.map((step) => (
                                 <div
                                     key={step.label}
@@ -178,7 +178,7 @@ export function PortalPreview({ className }: { className?: string }) {
                                 </small>
                             </span>
                         </div>
-                        <div className="bg-accent-soft text-accent-fg mt-3 flex items-center gap-2 rounded-[9px] px-3 py-2.5 text-[12.5px]">
+                        <div className="text-accent-fg mt-3 flex items-center gap-2 rounded-[9px] bg-accent-soft px-3 py-2.5 text-[12.5px]">
                             <Video className="size-[15px]" />
                             <span>
                                 <b className="font-medium">Video review</b> ·
@@ -259,7 +259,7 @@ function MiniCard({
 function StepDot({ state }: { state: 'done' | 'now' | 'todo' }) {
     if (state === 'done') {
         return (
-            <span className="bg-accent-solid grid size-[22px] place-items-center rounded-full text-white">
+            <span className="grid size-[22px] place-items-center rounded-full bg-accent-solid text-white">
                 <Check className="size-3" strokeWidth={2.6} />
             </span>
         );
@@ -274,7 +274,7 @@ function StepDot({ state }: { state: 'done' | 'now' | 'todo' }) {
             )}
         >
             {state === 'now' && (
-                <span className="bg-accent-solid size-2 rounded-full" />
+                <span className="size-2 rounded-full bg-accent-solid" />
             )}
         </span>
     );
@@ -306,7 +306,7 @@ function DocRow({
                 {progress !== undefined && (
                     <span className="mt-1.5 block h-1 overflow-hidden rounded bg-sunken">
                         <i
-                            className="bg-accent-solid block h-full rounded"
+                            className="block h-full rounded bg-accent-solid"
                             style={{ width: `${progress}%` }}
                         />
                     </span>

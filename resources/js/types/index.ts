@@ -4,7 +4,6 @@ import type { FlashSharedProp } from './ui';
 
 export type * from './auth';
 export type * from './marketing';
-export type * from './navigation';
 export type * from './ui';
 
 export type ClientNavCounts = {
@@ -66,5 +65,4 @@ export type SharedData = {
     navCounts: NavCountsSharedProp;
     honeypot: HoneypotSharedProp;
     cspNonce?: string | null;
-    sidebarOpen?: boolean;
 };

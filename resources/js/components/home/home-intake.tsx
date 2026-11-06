@@ -134,7 +134,7 @@ export function HomeIntake({
                         role="status"
                         className="grid justify-items-center gap-3 rounded-[20px] bg-card p-10 text-center shadow-card"
                     >
-                        <span className="bg-accent-soft text-accent-fg grid size-12 place-items-center rounded-full">
+                        <span className="text-accent-fg grid size-12 place-items-center rounded-full bg-accent-soft">
                             <CheckCircle2 className="size-6" />
                         </span>
                         <h3 className="text-xl font-medium text-foreground">
@@ -279,7 +279,7 @@ export function HomeIntake({
                                 {tierOptions.map((option) => (
                                     <label
                                         key={option.value}
-                                        className="has-checked:bg-accent-soft has-focus-visible:outline-accent-solid relative grid cursor-pointer gap-0.5 rounded-[11px] bg-sunken py-3 pr-3.5 pl-10 text-sm font-medium text-foreground shadow-[inset_0_0_0_1px_var(--border)] transition-[box-shadow,background-color] has-checked:shadow-[inset_0_0_0_1.5px_var(--accent-solid)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+                                        className="relative grid cursor-pointer gap-0.5 rounded-[11px] bg-sunken py-3 pr-3.5 pl-10 text-sm font-medium text-foreground shadow-[inset_0_0_0_1px_var(--border)] transition-[box-shadow,background-color] has-checked:bg-accent-soft has-checked:shadow-[inset_0_0_0_1.5px_var(--accent-solid)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-solid"
                                     >
                                         <input
                                             type="radio"
@@ -295,7 +295,7 @@ export function HomeIntake({
                                                     option.value,
                                                 )
                                             }
-                                            className="accent-accent-solid absolute top-3.5 left-3.5 m-0 size-4"
+                                            className="absolute top-3.5 left-3.5 m-0 size-4 accent-accent-solid"
                                         />
                                         {option.label}
                                         <small className="text-tertiary text-[12.5px] font-normal">

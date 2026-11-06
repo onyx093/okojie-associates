@@ -43,7 +43,7 @@ export function PricingFaq({ faqs }: { faqs: FaqItem[] }) {
                         >
                             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-[18px] text-base font-medium text-foreground [&::-webkit-details-marker]:hidden">
                                 {faq.question}
-                                <span className="group-open:bg-accent-soft group-open:text-accent-fg grid size-7 shrink-0 place-items-center rounded-lg bg-sunken text-muted-foreground transition-[transform,background-color] duration-250 group-open:rotate-45">
+                                <span className="group-open:text-accent-fg grid size-7 shrink-0 place-items-center rounded-lg bg-sunken text-muted-foreground transition-[transform,background-color] duration-250 group-open:rotate-45 group-open:bg-accent-soft">
                                     <Plus className="size-[15px]" />
                                 </span>
                             </summary>

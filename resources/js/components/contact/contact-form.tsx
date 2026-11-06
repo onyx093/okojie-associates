@@ -238,19 +238,19 @@ export function ContactForm({
 
                     <ul className="mt-6 grid gap-3">
                         <li className="flex items-center gap-3 text-[15px] text-foreground">
-                            <span className="text-accent-text grid size-7 shrink-0 place-items-center rounded-lg bg-card shadow-chip">
+                            <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-card text-accent-text shadow-chip">
                                 <Check className="size-3.5" />
                             </span>
                             <span>A real preparer reviews your situation</span>
                         </li>
                         <li className="flex items-center gap-3 text-[15px] text-foreground">
-                            <span className="text-accent-text grid size-7 shrink-0 place-items-center rounded-lg bg-card shadow-chip">
+                            <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-card text-accent-text shadow-chip">
                                 <Lock className="size-3.5" />
                             </span>
                             <span>Your information stays private</span>
                         </li>
                         <li className="flex items-center gap-3 text-[15px] text-foreground">
-                            <span className="text-accent-text grid size-7 shrink-0 place-items-center rounded-lg bg-card shadow-chip">
+                            <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-card text-accent-text shadow-chip">
                                 <CreditCard className="size-3.5" />
                             </span>
                             <span>
@@ -324,7 +324,7 @@ export function ContactForm({
                                 onChange={(e) =>
                                     setData('my_name', e.target.value)
                                 }
-                                style={{ display: 'none' }}
+                                className="hidden"
                                 tabIndex={-1}
                                 autoComplete="off"
                             />

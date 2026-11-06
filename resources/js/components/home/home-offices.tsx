@@ -58,7 +58,7 @@ export function HomeOffices({ offices }: { offices: OfficeItem[] }) {
                                             v,
                                         )}
                                     />
-                                    <span className="bg-accent-solid absolute top-1/2 left-1/2 grid size-[34px] -translate-x-1/2 -translate-y-[70%] -rotate-45 place-items-center rounded-[50%_50%_50%_4px] shadow-btn">
+                                    <span className="absolute top-1/2 left-1/2 grid size-[34px] -translate-x-1/2 -translate-y-[70%] -rotate-45 place-items-center rounded-[50%_50%_50%_4px] bg-accent-solid shadow-btn">
                                         <span className="size-2.5 rounded-full bg-white" />
                                     </span>
                                 </div>
@@ -97,7 +97,7 @@ export function HomeOffices({ offices }: { offices: OfficeItem[] }) {
                             </article>
                         );
                     })}
-                    <div className="bg-accent-soft flex flex-col items-start justify-between gap-6 rounded-[20px] p-6 shadow-[inset_0_0_0_1px_var(--border)] sm:col-span-2 sm:flex-row sm:items-center sm:px-7 lg:col-span-4">
+                    <div className="flex flex-col items-start justify-between gap-6 rounded-[20px] bg-accent-soft p-6 shadow-[inset_0_0_0_1px_var(--border)] sm:col-span-2 sm:flex-row sm:items-center sm:px-7 lg:col-span-4">
                         <div>
                             <h3 className="text-xl font-medium tracking-[-0.02em] text-foreground">
                                 Prefer to stay home?

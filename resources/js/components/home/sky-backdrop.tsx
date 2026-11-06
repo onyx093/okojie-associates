@@ -9,8 +9,7 @@ export interface SkyBackdropProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * Atmospheric sky gradient backdrop converting home.css (.home-sky, veil, streaks)
- * into pure Tailwind CSS v4 utilities.
+ * Atmospheric sky gradient backdrop (sky, veil, streaks) built with pure Tailwind CSS v4 utilities.
  * Supports D-08 option 2 photo layer under the sky veil.
  */
 export function SkyBackdrop({

@@ -18,18 +18,26 @@ register({
             ),
         },
         {
-            label: 'Customized State (Compact tables and reduce motion enabled)',
-            render: () => (
-                <React.Suspense fallback={<div>Loading...</div>}>
-                    <Appearance compactTables={true} reduceMotion={true} />
-                </React.Suspense>
-            ),
-        },
-        {
             label: 'Compact Tables Only',
             render: () => (
                 <React.Suspense fallback={<div>Loading...</div>}>
                     <Appearance compactTables={true} reduceMotion={false} />
+                </React.Suspense>
+            ),
+        },
+        {
+            label: 'Reduced Motion Only',
+            render: () => (
+                <React.Suspense fallback={<div>Loading...</div>}>
+                    <Appearance compactTables={false} reduceMotion={true} />
+                </React.Suspense>
+            ),
+        },
+        {
+            label: 'Fully Customized (Compact tables and reduce motion enabled)',
+            render: () => (
+                <React.Suspense fallback={<div>Loading...</div>}>
+                    <Appearance compactTables={true} reduceMotion={true} />
                 </React.Suspense>
             ),
         },

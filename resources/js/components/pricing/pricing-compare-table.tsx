@@ -183,7 +183,7 @@ export function PricingCompareTable({
                                 </th>
                                 <th
                                     scope="col"
-                                    className="bg-accent-soft rounded-t-[14px] p-4 pt-5.5 text-center align-bottom font-normal"
+                                    className="rounded-t-[14px] bg-accent-soft p-4 pt-5.5 text-center align-bottom font-normal"
                                 >
                                     <b className="block text-[19px] font-medium tracking-[-0.02em] text-foreground">
                                         {hybridTier.name}
@@ -234,7 +234,7 @@ export function PricingCompareTable({
                                         >
                                             {group.name}
                                         </th>
-                                        <td className="bg-accent-soft border-b-0 px-4.5 pt-6 pb-2.5" />
+                                        <td className="border-b-0 bg-accent-soft px-4.5 pt-6 pb-2.5" />
                                         <td className="border-b-0 px-4.5 pt-6 pb-2.5" />
                                     </tr>
                                     {group.features.map((feature) => {

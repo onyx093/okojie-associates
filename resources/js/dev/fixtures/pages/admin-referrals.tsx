@@ -213,5 +213,37 @@ register({
                 );
             },
         },
+        {
+            label: 'Empty ready tab (No referrals ready to reward)',
+            render: () => {
+                const props = createProps({
+                    referrals: {
+                        data: [],
+                        from: null,
+                        to: null,
+                        total: 0,
+                        prev_page_url: null,
+                        next_page_url: null,
+                        links: [],
+                    },
+                    filters: {
+                        status: 'ready',
+                    },
+                    counts: {
+                        ready: 0,
+                        all: SAMPLE_REFERRALS.length,
+                    },
+                    totals: {
+                        ...DEFAULT_TOTALS,
+                        readyToReward: 0,
+                    },
+                });
+                return (
+                    <React.Suspense fallback={<div>Loading...</div>}>
+                        <AdminReferrals {...props} />
+                    </React.Suspense>
+                );
+            },
+        },
     ],
 });

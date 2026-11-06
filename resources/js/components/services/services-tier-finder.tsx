@@ -67,9 +67,9 @@ function ChoiceGroup<T extends string>({
                             htmlFor={id}
                             className={cn(
                                 'relative flex cursor-pointer items-center gap-2 rounded-[10px] p-2.5 text-[13.5px] font-medium transition-colors select-none',
-                                'has-focus-visible:outline-accent-solid has-focus-visible:outline-2 has-focus-visible:outline-offset-2',
+                                'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-solid',
                                 isSelected
-                                    ? 'bg-accent-soft text-accent-fg shadow-[inset_0_0_0_1.5px_var(--accent-solid)]'
+                                    ? 'text-accent-fg bg-accent-soft shadow-[inset_0_0_0_1.5px_var(--accent-solid)]'
                                     : 'bg-sunken text-foreground shadow-[inset_0_0_0_1px_var(--border)] hover:bg-muted/50',
                             )}
                         >

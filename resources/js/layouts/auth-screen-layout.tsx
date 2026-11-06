@@ -61,7 +61,7 @@ export function AuthArt({ className }: { className?: string }) {
                                 key={label}
                                 className="flex items-center gap-2.5 border-t border-border py-2.5 text-[13.5px] first:border-t-0"
                             >
-                                <span className="bg-accent-soft text-accent-fg grid h-7 w-9 shrink-0 place-items-center rounded-[7px] font-mono text-[10px] font-medium">
+                                <span className="text-accent-fg grid h-7 w-9 shrink-0 place-items-center rounded-[7px] bg-accent-soft font-mono text-[10px] font-medium">
                                     {ext}
                                 </span>
                                 <span className="min-w-0 flex-1">
@@ -153,7 +153,7 @@ export function AuthScreenLayout(props: AuthScreenLayoutProps) {
                     className="mx-auto my-auto w-full max-w-[400px] py-8"
                 >
                     {iconTile && (
-                        <div className="bg-accent-soft text-accent-fg mb-4 grid size-11 place-items-center rounded-xl">
+                        <div className="text-accent-fg mb-4 grid size-11 place-items-center rounded-xl bg-accent-soft">
                             {iconTile}
                         </div>
                     )}

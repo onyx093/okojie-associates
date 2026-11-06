@@ -19,6 +19,7 @@ import {
     type ReferralItem,
 } from '@/components/admin/referrals';
 import { AppShellLayout, PageHead } from '@/layouts/app-shell-layout';
+import { Button } from '@/components/ui/button';
 import { index as adminReferrals } from '@/routes/admin/referrals';
 
 export default function AdminReferrals({
@@ -97,6 +98,7 @@ export default function AdminReferrals({
                                         : '0 ready to reward'
                                     : '— No data yet'
                             }
+                            hot={hasInvites && totals.readyToReward > 0}
                         />
                         <Metric
                             label="Rewards paid"
@@ -134,13 +136,42 @@ export default function AdminReferrals({
                     <Inner className="p-0">
                         {referrals.data.length === 0 ? (
                             <div className="p-8">
-                                <EmptyState
-                                    icon={
-                                        <Gift className="size-6 text-muted-foreground" />
-                                    }
-                                    title="No referrals recorded yet"
-                                    body="When clients share their link or send invites from their portal, referrals appear here."
-                                />
+                                {counts.all > 0 &&
+                                (filters.status === 'ready' ||
+                                    filters.status === '') ? (
+                                    <EmptyState
+                                        icon={
+                                            <Gift className="size-6 text-muted-foreground" />
+                                        }
+                                        title="No referrals ready to reward"
+                                        body="All filed referrals have already been rewarded. View all referrals to check pending invitations and sign-ups."
+                                        actions={
+                                            <Button
+                                                variant="secondary"
+                                                size="compact"
+                                                asChild
+                                            >
+                                                <a
+                                                    href={adminReferrals.url({
+                                                        query: {
+                                                            status: 'all',
+                                                        },
+                                                    })}
+                                                >
+                                                    Show all referrals
+                                                </a>
+                                            </Button>
+                                        }
+                                    />
+                                ) : (
+                                    <EmptyState
+                                        icon={
+                                            <Gift className="size-6 text-muted-foreground" />
+                                        }
+                                        title="No referrals recorded yet"
+                                        body="When clients share their link or send invites from their portal, referrals appear here."
+                                    />
+                                )}
                             </div>
                         ) : (
                             <>
@@ -162,7 +193,7 @@ export default function AdminReferrals({
                                                 <th className="px-3 py-2.5">
                                                     Status
                                                 </th>
-                                                <th className="px-3 py-2.5">
+                                                <th className="px-3 py-2.5 text-right">
                                                     Reward
                                                 </th>
                                                 <th className="px-3 py-2.5">

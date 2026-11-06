@@ -187,7 +187,7 @@ function TierAction({
 function TierVisual({ slug }: { slug: TierSlug }) {
     if (slug === 'upload_and_go') {
         return (
-            <div className="grid w-[78%] gap-2">
+            <div className="grid w-[78%] gap-2" aria-hidden="true">
                 <FileRow name="W-2_2026.pdf" badge="PDF" tone="red">
                     <StatusChip tone="ok">Verified</StatusChip>
                 </FileRow>
@@ -203,9 +203,13 @@ function TierVisual({ slug }: { slug: TierSlug }) {
                     name="ID-front.jpg"
                     badge="JPG"
                     tone="red"
-                    className="-translate-x-1.5 opacity-75"
+                    className="-translate-x-1.5"
                 >
-                    <StatusChip tone="neutral" dot={false}>
+                    <StatusChip
+                        tone="neutral"
+                        dot={false}
+                        className="text-foreground"
+                    >
                         Uploading
                     </StatusChip>
                 </FileRow>
@@ -283,8 +287,9 @@ function FileRow({
             <span
                 className={cn(
                     'grid size-6 shrink-0 place-items-center rounded-md text-[8.5px] font-semibold tracking-[0.02em] text-white',
-                    tone === 'red' ? 'bg-[#e25b4b]' : 'bg-accent-solid',
+                    tone === 'red' ? 'bg-danger' : 'bg-accent-solid',
                 )}
+                aria-hidden="true"
             >
                 {badge}
             </span>
