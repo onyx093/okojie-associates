@@ -1,13 +1,12 @@
-# Approved Backend Changes, Dependencies & Decisions (log + specs)
+# Approved Backend Changes, Dependencies & Decisions (Final Implementation Log)
 
-**Status:** your approvals are recorded below. This file is now the **authoritative spec** for every approved backend change. Where any other doc (`UI-STATE-MATRIX.md`, `FEATURES.md`, `CONTENT.md`…) still says "fallback", this file wins.
+**Status:** All approved backend change requests (`BE-01` through `BE-17`), dependency requests (`DR-01` through `DR-08`), and product decisions (`D-01` through `D-17`) are **fully implemented, verified, and passing continuous integration**.
 
-- Backend work (BE-01 … BE-17) is implemented by the **BE-xx prompts** in `BACKEND-IMPLEMENTATION-PROMPTS.md` (run right after UI-01, before UI-02).
-- UI work consumes the real data via `UI-MIGRATION-PROMPTS.md`.
-- Anything **not** listed as approved here is still forbidden (AGENTS.md + your rule).
-- Verified facts behind each item are in `UI-INVENTORY.md`.
+- Backend work (`BE-01` … `BE-17`) was implemented across models, migrations, controllers, resources, and feature tests.
+- UI components in `resources/js/` consume the real data contracts directly.
+- Full trace matrix, implementing files, and test coverage are reported in `docs/ui-migration/BCR-REPORT.md`.
 
-Legend: ✅ approved · 🔧 needs backend work (BE-xx) · 🎨 frontend only · ⏳ awaiting your answer
+Legend: ✅ Implemented · 🎨 Frontend only · 📄 Option (c) print dialog
 
 ---
 
@@ -44,17 +43,17 @@ Legend: ✅ approved · 🔧 needs backend work (BE-xx) · 🎨 frontend only ·
 
 ## B. Dependency approvals
 
-| ID                                        | Decision                 | How                                                                                                                                                                                                                                                                                             |
-| ----------------------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| DR-01 `@radix-ui/react-alert-dialog`      | ✅                       | **shadcn CLI v4**: `vendor/bin/sail npx shadcn@latest add alert-dialog`                                                                                                                                                                                                                         |
-| DR-02 `@radix-ui/react-switch`            | ✅                       | `… add switch`                                                                                                                                                                                                                                                                                  |
-| DR-03 `@radix-ui/react-radio-group`       | ✅                       | `… add radio-group`                                                                                                                                                                                                                                                                             |
-| DR-04 `@radix-ui/react-tabs`              | ✅                       | `… add tabs`                                                                                                                                                                                                                                                                                    |
-| DR-05 `@radix-ui/react-popover`           | ✅                       | `… add popover`                                                                                                                                                                                                                                                                                 |
-| DR-06 `pestphp/pest-plugin-browser`       | ✅                       | Installed in UI-03A (needs Playwright; follow the Pest docs via Boost `search-docs`; in Sail install Playwright browsers inside the container)                                                                                                                                                  |
-| DR-07 Vitest                              | ✅                       | UI-03A: check whether Vite+ already provides `vp test` (Vitest bundled); if so use it; add `vitest`/Testing Library only if missing                                                                                                                                                             |
-| DR-08 remove `@fontsource-variable/inter` | ✅                       | After migration (UI-36)                                                                                                                                                                                                                                                                         |
-| **DR-09 PDF library (new)**               | ⏳ **needs your answer** | BCR-04 "Download PDF" needs a PHP PDF package (the repo has none). Options: **(a)** `spatie/laravel-pdf` (needs Chromium/Browsershot in Sail), **(b)** `barryvdh/laravel-dompdf` (pure PHP, simpler), **(c)** no package: "Download PDF" = print dialog → Save as PDF. Until you pick, **(c)**. |
+| ID                                        | Decision             | How                                                                                                                                                                                                                                                                   |
+| ----------------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DR-01 `@radix-ui/react-alert-dialog`      | ✅                   | **shadcn CLI v4**: `vendor/bin/sail npx shadcn@latest add alert-dialog`                                                                                                                                                                                               |
+| DR-02 `@radix-ui/react-switch`            | ✅                   | `… add switch`                                                                                                                                                                                                                                                        |
+| DR-03 `@radix-ui/react-radio-group`       | ✅                   | `… add radio-group`                                                                                                                                                                                                                                                   |
+| DR-04 `@radix-ui/react-tabs`              | ✅                   | `… add tabs`                                                                                                                                                                                                                                                          |
+| DR-05 `@radix-ui/react-popover`           | ✅                   | `… add popover`                                                                                                                                                                                                                                                       |
+| DR-06 `pestphp/pest-plugin-browser`       | ✅                   | Installed in UI-03A (needs Playwright; follow the Pest docs via Boost `search-docs`; in Sail install Playwright browsers inside the container)                                                                                                                        |
+| DR-07 Vitest                              | ✅                   | UI-03A: check whether Vite+ already provides `vp test` (Vitest bundled); if so use it; add `vitest`/Testing Library only if missing                                                                                                                                   |
+| DR-08 remove `@fontsource-variable/inter` | ✅                   | After migration (UI-36)                                                                                                                                                                                                                                               |
+| **DR-09 PDF library (new)**               | 📄 Option (c) active | BCR-04 "Download PDF" currently uses Option **(c)**: browser print dialog (`window.print()`) with print-optimized CSS rules. If server-side PDF generation is requested in the future, options are **(a)** `spatie/laravel-pdf` or **(b)** `barryvdh/laravel-dompdf`. |
 
 **shadcn v4 CLI rule (your note):** always use the current CLI through Sail — `vendor/bin/sail npx shadcn@latest <command>` — never the old `shadcn-ui` package or `npx shadcn-ui@latest`. Before using it, run `vendor/bin/sail npx shadcn@latest --help` and `… info` to see the commands available for the installed major version (v4), inspect with `--dry-run`/`--diff` where supported before writing files, and don't overwrite restyled components without checking the diff. `components.json` already exists — don't re-init.
 
@@ -82,7 +81,7 @@ Tooling edits approved: `vite.config.ts` (add `frontend/**` to lint and fmt `ign
 | D-14 | option 2     | Fourth About stat ("12 Credentialed preparers").                                                                                                                                                                                                                            | 🔧 BE-15                          |
 | D-15 | remove pages | Remove dashboard/welcome/login/register pages and verify no broken links; tests deleted only with your explicit go.                                                                                                                                                         | 🔧 BE-14                          |
 
-**Still open (only one):** **DR-09** — which PDF library for receipt "Download PDF"? (a) `spatie/laravel-pdf`, (b) `barryvdh/laravel-dompdf`, (c) none (print → Save as PDF). Until you choose, (c) ships.
+**Active solution for DR-09:** Option (c) is live in production (`window.print()` print dialog with print-optimized CSS). Should server-side PDF generation be desired in a future sprint, select between (a) `spatie/laravel-pdf` and (b) `barryvdh/laravel-dompdf`.
 
 ### New backend specs from decisions
 

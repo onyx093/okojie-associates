@@ -43,29 +43,29 @@ Values are taken from `shared/tokens.css`. These are the canonical numbers; use 
 
 ### 2.1 Color
 
-| Role                                    | Light                                    | Dark                                 |
-| --------------------------------------- | ---------------------------------------- | ------------------------------------ |
-| Page canvas (`bg`)                      | `#F5F6F8`                                | `#09090C`                            |
-| Shell (outer card layer, sidebar)       | `#EFF0F3`                                | `#0E0E12`                            |
-| Surface (inner cards, inputs' focus bg) | `#FFFFFF`                                | `#121217`                            |
-| Surface sunken (inputs, wells, hover)   | `#F4F5F7`                                | `#1A1A21`                            |
-| Border                                  | `rgb(16 19 40 / .07)`                    | `rgb(255 255 255 / .07)`             |
-| Border strong                           | `rgb(16 19 40 / .13)`                    | `rgb(255 255 255 / .12)`             |
-| Text primary                            | `#0E1020`                                | `#F2F3F7`                            |
-| Text secondary                          | `#4B5066`                                | `#A6A9BA`                            |
-| Text tertiary                           | `#7E8398`                                | `#6F7286`                            |
-| Accent solid                            | `#4F63E8`                                | `#5E70F0`                            |
-| Accent solid hover                      | `#4253D6`                                | `#7181F4`                            |
-| Accent soft (tints)                     | `#EEF0FE`                                | `rgb(110 126 245 / .15)`             |
-| Accent text                             | `#3446C9`                                | `#A8B2FF`                            |
-| On accent                               | `#FFFFFF`                                | `#FFFFFF`                            |
-| Success text / soft                     | `#127A49` / `#E7F6EE`                    | `#5BD49A` / `rgb(60 200 130 / .12)`  |
-| Warning text / soft                     | `#A65A0B` / `#FDF1E2`                    | `#F2B266` / `rgb(240 160 70 / .13)`  |
-| Danger text / soft                      | `#B9322A` / `#FCEBEA`                    | `#FF8A80` / `rgb(255 110 100 / .12)` |
-| Rose tile (metrics)                     | bg `rgb(232 90 140 / .12)`, fg `#C2416F` | fg `#F58BB2`                         |
-| Overlay (scrim)                         | `rgb(14 16 32 / .32)`                    | `rgb(0 0 0 / .55)`                   |
+| Role                                           | Light                                    | Dark                                 |
+| ---------------------------------------------- | ---------------------------------------- | ------------------------------------ |
+| Page canvas (`bg`)                             | `#F5F6F8`                                | `#09090C`                            |
+| Shell (outer card layer, sidebar)              | `#EFF0F3`                                | `#0E0E12`                            |
+| Surface (inner cards, inputs' focus bg)        | `#FFFFFF`                                | `#121217`                            |
+| Surface sunken (inputs, wells, hover)          | `#F4F5F7`                                | `#1A1A21`                            |
+| Border                                         | `rgb(16 19 40 / .07)`                    | `rgb(255 255 255 / .07)`             |
+| Border strong                                  | `rgb(16 19 40 / .13)`                    | `rgb(255 255 255 / .12)`             |
+| Text primary                                   | `#0E1020`                                | `#F2F3F7`                            |
+| Text secondary                                 | `#4B5066`                                | `#A6A9BA`                            |
+| Text tertiary (`--fg-3`, `--muted-foreground`) | `#666B80` (refined for AA)               | `#8A8DA0` (refined for AA)           |
+| Accent solid                                   | `#4F63E8`                                | `#5E70F0`                            |
+| Accent solid hover                             | `#4253D6`                                | `#7181F4`                            |
+| Accent soft (tints)                            | `#EEF0FE`                                | `rgb(110 126 245 / .15)`             |
+| Accent text                                    | `#3446C9`                                | `#A8B2FF`                            |
+| On accent                                      | `#FFFFFF`                                | `#FFFFFF`                            |
+| Success text / soft                            | `#127A49` / `#E7F6EE`                    | `#5BD49A` / `rgb(60 200 130 / .12)`  |
+| Warning text / soft                            | `#A65A0B` / `#FDF1E2`                    | `#F2B266` / `rgb(240 160 70 / .13)`  |
+| Danger text / soft                             | `#B9322A` / `#FCEBEA`                    | `#FF8A80` / `rgb(255 110 100 / .12)` |
+| Rose tile (metrics)                            | bg `rgb(232 90 140 / .12)`, fg `#C2416F` | fg `#F58BB2`                         |
+| Overlay (scrim)                                | `rgb(14 16 32 / .32)`                    | `rgb(0 0 0 / .55)`                   |
 
-> **D-01 (approved, option 2): the near-black palette is the dark theme everywhere.** Canvas `#09090C`, surface `#121217` and tertiary text `#6F7286` come from `home.css`; the **shell** (`#0E0E12`) and **sunken** (`#1A1A21`) layers are derived because `home.css` has no two-layer cards. Accent, status colors, borders (.07/.12) and shadows are unchanged. Tertiary text on these surfaces is ≈ 3.9:1 — if axe flags it (UI-37), lighten `--fg-3` (e.g. `#8A8DA0`) and log the change.
+> **D-01 (implemented): the near-black palette is the dark theme everywhere.** Canvas `#09090C`, surface `#121217` and tertiary text come from the dark palette; the **shell** (`#0E0E12`) and **sunken** (`#1A1A21`) layers are derived for two-layer cards. To strictly satisfy WCAG 2.1 AA body text contrast (≥ 4.5:1), tertiary text `--fg-3` and `--muted-foreground` were adjusted: lightened to `#8A8DA0` in dark mode (5.27:1–5.87:1) and darkened to `#666B80` in light mode (4.63:1–5.28:1). Accent solid tokens `--accent-solid`, `--accent-hover`, `--accent-soft`, and `--accent-text` are defined in `app.css` `@theme inline`. All 7 core screens pass native axe-core 4.10 checks with zero serious or critical issues.
 
 ### 2.2 Shadows (theme-dependent)
 

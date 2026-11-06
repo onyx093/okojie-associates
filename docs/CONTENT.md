@@ -1,6 +1,6 @@
 # CONTENT — All Copy, Data, and Microcopy
 
-> **Redesign 2026 notice.** Page copy has been redesigned. **The mockups in `frontend/mockups/*.html` are the verbatim source for headings, ledes, labels, toasts and empty states.** This file keeps the _data_ (tiers, add-ons, offices, FAQs, testimonials) and records what changed in **§R**. Where §R conflicts with the older sections below, **§R wins**. Older sections are retained for data values and for strings the redesign did not change.
+> **Redesign 2026 — Implementation Complete.** All copy defined in **§R** is live across production React components. **The mockups in `frontend/mockups/*.html` and the live components in `resources/js/` are the authoritative source for headings, ledes, labels, toasts, and empty states.** This file records data values (tiers, add-ons, offices, FAQs, testimonials) and all copy changes in **§R**. Where §R conflicts with the older sections below, **§R wins**. Older sections are retained for reference data.
 
 Tags: **[OBSERVED]** verbatim from screenshots · **[DRAFTED]** written by me because the original was hidden/collapsed. Replace brand-specific values (name, phones, addresses, testimonials, stats) with your own if you are not the original firm.
 

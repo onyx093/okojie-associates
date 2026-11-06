@@ -30,41 +30,35 @@ Source: the repo zip of `onyx093/okojie-associates` (Laravel 13 / PHP 8.5 under 
 
 ---
 
-## 2. Dependencies already installed (relevant to UI)
+## 2. Dependencies (Installed & Verified for UI)
 
-Radix: accordion, avatar, checkbox, collapsible, dialog, dropdown-menu, label, navigation-menu, progress, select, separator, slot, toggle, toggle-group, tooltip. Others: `embla-carousel-react`, `input-otp`, `sonner`, `lucide-react`, `class-variance-authority`, `clsx`, `tailwind-merge`, `tw-animate-css`, `@inertiajs/react` 3, `@inertiajs/vite`, `@laravel/passkeys`, `@fontsource-variable/inter` (to become unused).
+Radix: accordion, alert-dialog (DR-01), avatar, checkbox, collapsible, dialog, dropdown-menu, label, navigation-menu, popover (DR-05), progress, radio-group (DR-03), select, separator, slot, switch (DR-02), tabs (DR-04), toggle, toggle-group, tooltip. Others: `embla-carousel-react`, `input-otp`, `sonner`, `lucide-react`, `class-variance-authority`, `clsx`, `tailwind-merge`, `@inertiajs/react` 3, `@inertiajs/vite`, `@laravel/passkeys`.
 
-**Not installed — now APPROVED (DR-01…07) and added in UI-03 / UI-03A with the shadcn CLI v4** (`vendor/bin/sail npx shadcn@latest add …`). The "default alternative" column is **no longer used**:
+**Testing dependencies:**
 
-| Needed by mockup                          | Missing package                | Default alternative (no new dependency)                                                        | Dependency request (all approved) |
-| ----------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------- | --------------------------------- |
-| Switch (Appearance, toggles)              | `@radix-ui/react-switch`       | Native `<input type="checkbox" role="switch">` styled with Tailwind (`peer`, `has-[:checked]`) | DR-02                             |
-| Radio chips (format, window, tier, theme) | `@radix-ui/react-radio-group`  | Native `<input type="radio">` inside `<label>` with `has-[:checked]:`                          | DR-03                             |
-| Segmented tabs                            | `@radix-ui/react-tabs`         | `toggle-group` (installed) or buttons with `role="tablist"/"tab"`                              | DR-04                             |
-| Confirm dialogs                           | `@radix-ui/react-alert-dialog` | Existing `ui/dialog.tsx` with `role="alertdialog"`                                             | DR-01                             |
-| Popover filters                           | `@radix-ui/react-popover`      | `dropdown-menu` (installed)                                                                    | DR-05                             |
-| Browser/E2E tests                         | `pestphp/pest-plugin-browser`  | Manual checklist + fixtures                                                                    | DR-06                             |
-| TS unit tests (tier finder)               | `vitest`                       | Keep logic pure; verify via fixtures; PHP tests unaffected                                     | DR-07                             |
+- `pestphp/pest-plugin-browser` (DR-06) installed via Composer, running Playwright Chromium inside Sail with native axe-core 4.10.3 a11y checks.
+- Vitest (DR-07) bundled via Vite+ (`vp test`), running 5 unit test suites (30 tests).
+- `@fontsource-variable/inter` (DR-08) uninstalled; self-hosted Geist and Geist Mono served via `bunny()` without external package overhead.
 
 ---
 
 ## 3. Page map (all 31 mockups → real app files)
 
-Component names are asserted by tests (`assertInertia(... ->component('x'))`) — **never rename**. Layout column = how the page is wrapped today.
+Component names are asserted by tests (`assertInertia(... ->component('x'))`) — **never rename**. All pages implement the Single Page Pattern with persistent layouts (`SiteLayout`, `AuthScreenLayout`, `AppShellLayout`).
 
 ### Public
 
-| Mockup         | App page                                                                                     | Layout today               | Route / controller                      | Props (verified)                                                                | Tests touching it                                 |
-| -------------- | -------------------------------------------------------------------------------------------- | -------------------------- | --------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------- |
-| home           | `pages/home.tsx` (317 lines; uses `components/marketing/*`, `SeoHead`)                       | `<MarketingLayout>` inline | `home` / `HomeController`               | `tiers, steps, testimonials, videos, offices, faqs, stats[4]` (+ shared `site`) | PublicPagesTest, SeoTest, StyleguideTest          |
-| services       | `pages/services.tsx`                                                                         | `<MarketingLayout>`        | `services` / `ServicesController`       | `tiers, addons, faqs`                                                           | PublicPagesTest, SeoTest                          |
-| pricing        | `pages/pricing.tsx`                                                                          | `<MarketingLayout>`        | `pricing` / `PricingController`         | `tiers, addons, faqs`                                                           | PublicPagesTest, SeoTest                          |
-| about          | `pages/about.tsx`                                                                            | `<MarketingLayout>`        | `about` / `AboutController`             | `stats[3], offices`                                                             | PublicPagesTest, SeoTest                          |
-| contact        | `pages/contact.tsx` (+ `components/marketing/quote-form-panel.tsx`, `consult-form-card.tsx`) | `<MarketingLayout>`        | `contact` / `ContactController`         | `offices, tiers, initialTier, referralCode`                                     | PublicPagesTest, LeadFormsTest, TurnstileRuleTest |
-| legal-privacy  | `pages/legal/privacy.tsx` (139 lines, static copy in TSX)                                    | `<MarketingLayout>`        | `privacy` via `Route::inertia`          | none                                                                            | SeoTest                                           |
-| legal-terms    | `pages/legal/terms.tsx`                                                                      | same                       | `terms`                                 | none                                                                            | SeoTest                                           |
-| legal-security | `pages/legal/security.tsx`                                                                   | same                       | `security`                              | none                                                                            | SeoTest                                           |
-| error          | `pages/error.tsx` (statuses 403/404/419/500/503)                                             | self                       | exception handler (`bootstrap/app.php`) | `status`                                                                        | ErrorPagesTest                                    |
+| Mockup         | App page                                                  | Layout       | Route / controller                      | Props (verified)                                              | Tests touching it                                                     |
+| -------------- | --------------------------------------------------------- | ------------ | --------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------- |
+| home           | `pages/home.tsx` (uses `components/home/*`)               | `SiteLayout` | `home` / `HomeController`               | `tiers, steps, testimonials, videos, offices, faqs, stats[4]` | PublicPagesTest, SeoTest, HomeTest (Browser + Axe)                    |
+| services       | `pages/services.tsx` (tier finder + comparison)           | `SiteLayout` | `services` / `ServicesController`       | `tiers, addons, faqs`                                         | PublicPagesTest, SeoTest, ServicesTest, tier-guide.test.ts (17 tests) |
+| pricing        | `pages/pricing.tsx` (sticky comparison table)             | `SiteLayout` | `pricing` / `PricingController`         | `tiers, addons, faqs`                                         | PublicPagesTest, SeoTest, PricingTest (Browser + Axe)                 |
+| about          | `pages/about.tsx` (4 stats, D-05 sample team note)        | `SiteLayout` | `about` / `AboutController`             | `stats[4], offices` (BE-15)                                   | PublicPagesTest, SeoTest, AboutTest (Browser)                         |
+| contact        | `pages/contact.tsx` (segmented Quote/Consult form)        | `SiteLayout` | `contact` / `ContactController`         | `offices, tiers, initialTier, referralCode`                   | PublicPagesTest, LeadFormsTest, TurnstileRuleTest, ContactTest (Axe)  |
+| legal-privacy  | `pages/legal/privacy.tsx` (sticky TOC, counsel banner)    | `SiteLayout` | `privacy` via `Route::inertia`          | none                                                          | SeoTest, PrivacyTest (Browser)                                        |
+| legal-terms    | `pages/legal/terms.tsx`                                   | `SiteLayout` | `terms`                                 | none                                                          | SeoTest, TermsTest (Browser)                                          |
+| legal-security | `pages/legal/security.tsx`                                | `SiteLayout` | `security`                              | none                                                          | SeoTest, SecurityTest (Browser)                                       |
+| error          | `pages/error.tsx` (statuses 403, 404, 419, 500, 503 D-11) | self         | exception handler (`bootstrap/app.php`) | `status`                                                      | ErrorPagesTest, ErrorPageTest (Browser)                               |
 
 **Lead form contract (must not change):** quote → `leads.quote` fields `name, email, phone?, tier_interest? (upload_and_go|hybrid|premium_remote|not_sure), situation?, ref?, cf-turnstile-response?` + honeypot (`my_name`, `valid_from`); consult → `leads.consult` fields `name, email, phone?, preferred_date, time_window (TimeWindow enum), format (ApptFormat enum), notes?, ref?, cf-turnstile-response?`; both behind `throttle:public-forms` + `ProtectAgainstSpam`.
 

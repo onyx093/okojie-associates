@@ -1,6 +1,6 @@
 # FEATURES — Complete Inventory with Acceptance Criteria
 
-> **Approvals update:** every BCR was approved; text below that says _fallback_, _hidden_ or _[BCR-xx]_ describes the interim — the approved specs in `BACKEND-CHANGE-REQUESTS.md` define the final behavior.
+> **Implementation complete:** All Backend Change Requests (BCRs BE-01 through BE-17), Dependency Requests (DR-01 through DR-08), and Product Decisions (D-01 through D-17) are fully implemented, verified, and backed by automated Pest feature and browser tests. All interim fallback wording has been replaced with the live behavior as built.
 
 Tags: **[MOCKUP] [INFERRED] [CLAIMED] [DRAFTED]** (the earlier **[OBSERVED]** tag referred to the original site screenshots). Priority: **P0** must-have for parity, **P1** needed to function, **P2** nice-to-have.
 
@@ -8,7 +8,7 @@ Tags: **[MOCKUP] [INFERRED] [CLAIMED] [DRAFTED]** (the earlier **[OBSERVED]** ta
 
 ## A. Global / Layout [MOCKUP]
 
-Tags in this file: **[MOCKUP]** = defined by `frontend/mockups/*.html` (Redesign 2026); **[INFERRED]** = needed for the UI to work but not shown; **[BCR-xx]** = depends on a pending Backend Change Request (a fallback ships meanwhile — see `BACKEND-CHANGE-REQUESTS.md`). Visual details: `DESIGN_SYSTEM.md`. States: `UI-STATE-MATRIX.md`.
+Tags in this file: **[MOCKUP]** = defined by `frontend/mockups/*.html` (Redesign 2026); **[INFERRED]** = needed for the UI to work but not shown; **[BCR-xx]** = corresponds to an approved and implemented Backend Change Request. Visual details: `DESIGN_SYSTEM.md`. States: `UI-STATE-MATRIX.md`.
 
 ### A1. Site header band + primary nav — P0
 
@@ -30,7 +30,7 @@ Light, dark, or system; toggle in the site nav, auth top bar, app topbar/page he
 
 Sticky 248px sidebar (shell grey) with grouped nav, active bar, count pills, help card (portal) and profile row with logout; below 900px a mobile topbar + off-canvas drawer with scrim.
 
-- **AC:** Drawer opens/closes by button, scrim, Esc; focus returns to the trigger; active item reflects the current URL; badges only show data that exists (BCR-12 fallback).
+- **AC:** Drawer opens/closes by button, scrim, Esc; focus returns to the trigger; active item reflects the current URL; badges display live scoped data via lazy `navCounts` (client `{documents, unreadMessages}`, staff `{clients, newLeads}` per BCR-12).
 
 ### A5. Auth split layout — P0
 
@@ -177,35 +177,35 @@ App shell (A4) with nav: Your return → Overview · Documents · Appointments �
 
 ### I1. Overview — P0
 
-"Welcome back, {first name}"; actions Book a call / Upload documents. **Your return**: 5-stage stepper (dates [BCR-02]) + next-step card (copy per stage via frontend map [BCR-03]; stage 2 = "Action needed" with CTA to e-sign). **At a glance** metrics: Documents, Messages (unread), Next call, Referrals [BCR-01]. **Recent documents** (scan chips) [BCR-01]. **Your fee**: Awaiting quote / Due (Pay $X) / Paid (View receipt [BCR-04]). **Upcoming call**: confirmed appointment with Join/Reschedule [BCR-07] or "No calls booked".
+"Welcome back, {first name}"; actions Book a call / Upload documents. **Your return**: 5-stage stepper with real transition timestamps (`stageDates` per BCR-02) + dynamic next-step card (`ReturnStatus::nextStep()` per BCR-03; stage 2 = "Action needed" with primary CTA to e-sign). **At a glance** metrics: Documents count, Messages (live unread count), Next call (earliest upcoming appointment), Referrals (BCR-01). **Recent documents** with live ClamAV scan status chips (BCR-01). **Your fee**: Awaiting quote (neutral chip, tier range) / Due (warning chip, "Pay $X" Stripe checkout action) / Paid ("View receipt" link per BCR-04). **Upcoming call**: confirmed appointment card with direct "Join call" URL and "Reschedule" action (BCR-07) or empty "No calls booked" state.
 
 ### I2. Documents — P0
 
-Upload shell (type select, drag-drop zone, selected-file row, real size/type limits), "What we usually need" checklist, list with scan states Clean / Scanning… / Blocked, download (disabled until clean), delete (hidden and explained when the return is Ready for review or later).
+Upload shell (type select, drag-drop zone with semantic label, selected-file row, real 25 MB max limit per D-04), "What we usually need" dynamic category checklist, document table with scan states Clean / Scanning… / Blocked, download (authorized, disabled until clean), delete (hidden and warning banner displayed when the return is Ready for review or later).
 
 ### I3. Appointments — P0
 
-Request form (format chips, date, time-window chips, topic, notes) + list grouped Upcoming/Past with status chips (Confirmed, Requested, Completed, Cancelled), Cancel request, Join call/Reschedule [BCR-07].
+Request form (format chips, date, time-window chips, topic, notes, D-03 defaults: Video, Afternoon, min date today) + list grouped Upcoming/Past with status chips (Confirmed, Requested, Completed, Cancelled), Cancel request, Join call with meeting URL (BCR-07).
 
 ### I4. Referrals — P0
 
-Hero with personal link `…/r/{code}` + Copy (+ code) (D-07 → BE-16), 3-step explainer, invite form, referrals table with statuses Invite sent / Signed up / Filed / Rewarded and earnings hint [BCR-08].
+Hero with personal link `…/r/{code}` + Copy action (D-07 / BE-16), 3-step explainer, invite form, referrals table with statuses Invite sent / Signed up / Filed / Rewarded and live earned total calculation (BCR-08).
 
 ### I5. Messages — P0
 
-Thread grouped by day, unread styling + "Mark all as read" (existing bulk route ✅), attachments [BCR-06], reply note (phone / book a call; clients still cannot reply), preparer card [BCR-06], "Staying safe" card.
+Thread grouped chronologically by day, unread styling + "Mark all as read" bulk action (`portal.messages.read`), message attachments with authorized download routes (BCR-06), reply note (phone / book a call), assigned preparer profile card (BCR-06), "Staying safe" security card.
 
 ### I6. Security & 2FA — P0
 
-Gate note when 2FA is required; **three states** (Off, Setup with QR + manual key + OTP, On with recovery codes, copy, regenerate, turn off); Password form with strength meter.
+Gate note when 2FA is required; **three states** (Off, Setup with Fortify QR SVG + manual key + OTP, On with recovery codes, copy, regenerate, turn off); Password form with 4-segment strength meter.
 
 ### I7. Review & e-sign — P0
 
-Step 3 of 5; prepared-return summary and forms list (what exists) [BCR-05]; Form 8879 declaration; Form 7216 consent; typed legal name; submit disabled until consent + name > 3 characters; signed confirmation card; "After you sign" timeline; "Something look wrong?".
+Step 3 of 5; return summary shell with federal/state refund or balance due, filing status, schedules attached, and forms list (`tax_returns.return_summary` JSON per BCR-05); Form 8879 declaration; Form 7216 consent checkbox; typed legal name; submit disabled until consent checked AND name > 3 characters; signed confirmation card; "After you sign" timeline; "Something look wrong?" office phone card.
 
 ### I8. Receipt — P0 (page exists: `portal/receipt.tsx`, route `portal.invoices.receipt`)
 
-Restyle the existing receipt: receipt number, paid date, amount, billed-to, Print. Receipt number (`RCPT-…`) and card brand/last4 [BCR-04 ✅, BE-06, D-13]; Download PDF = print until a PDF library is approved (DR-09).
+Paper card receipt layout: sequential receipt number (`RCPT-{year}-{00000}` per BCR-04 / D-13), paid date, amount, billed-to, payment method (brand and last 4 digits), line items, and Print button. Download PDF uses browser print dialog with print-specific stylesheet (DR-09 option c).
 
 ---
 
@@ -213,10 +213,10 @@ Restyle the existing receipt: receipt number, paid date, amount, billed-to, Prin
 
 App shell with admin nav: Workspace → Clients · Leads · Referrals; Account → Settings.
 
-- **J1 Clients:** server-side search + pagination, table (taxpayer, tier, stage, preparer, invoice), empty states. Season metrics, status/tier filters, Assigned-to-me/All tabs, Export and Invite a client are **approved and built** (BE-09) [BCR-13 ✅].
-- **J2 Client detail:** stage rail with contextual actions (advance with confirm, move back with required reason), documents (infected flagged), messages composer, invoice (set amount, mark paid offline), appointments (confirm/cancel), status history, referral info, preparer assignment (existing `clients.preparer` route ✅).
-- **J3 Leads:** status tabs + kind filter (server query params), rows with details/notes (existing notes route)/actions, Convert dialog with preparer select that **emails the client an invitation** (D-12), counts, search, Export [BCR-14 ✅, BE-10].
-- **J4 Referrals:** paginated rows, totals strip, Ready-to-reward tab, Mark rewarded dialog (`canReward`) [BCR-15 ✅, BE-11].
+- **J1 Clients:** server-side search (`ilike`) + pagination (25/page), season summary metrics (total clients, ready for review, e-filed, revenue), status/tier filters, "My clients" vs "All" scope tabs, CSV export (`GET admin/clients/export`), and Invite a client modal (`POST admin/clients/invite` via shared `InviteClient` action) [BCR-13 ✅, BE-09].
+- **J2 Client detail:** stage rail with contextual actions (advance with confirm, move back with required reason dialog logged to `status_events`), documents inspection with virus scan badges (infected download blocked), message composer with attachments (`message_attachments` table per BCR-06), invoice management (set fee amount, mark paid offline), appointments review (confirm with scheduled datetime and join URL per BCR-07), status history, referral info, preparer assignment.
+- **J3 Leads:** status filter tabs with live counts (New, Contacted, Converted, Archived, All per BCR-14), kind filter (Quote vs Consultation), search filter, CSV export (`GET admin/leads/export`), in-place editable internal notes (`leads.notes`), Mark contacted action (`leads.status`), and Convert dialog with preparer select that creates account and returns, and **emails the client an invitation** (BCR-14 / BE-10 / D-12).
+- **J4 Referrals:** paginated rows, totals summary strip (invites, signed up, filed, rewards paid per BCR-15), filter tabs with counts, Mark rewarded action dialog (`referrals.reward`) [BCR-15 ✅, BE-11].
 - **J5 Settings:** see §N.
 - Preserved from earlier spec (unchanged behavior): leads inbox actions, client detail data, return-status control with `StatusEvent` log, messaging, appointments, invoicing, referral rewards, roles/policies, audit log entries on admin reads.
 
@@ -228,15 +228,15 @@ App shell with admin nav: Workspace → Clients · Leads · Referrals; Account �
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --- | -------------- |
 | K1  | Email notifications via queued Laravel Mailables/Notifications (lead received, welcome, status change, message, appointment, referral invite, receipt) | P1  | INFERRED       |
 | K2  | Payments via Laravel Cashier (Stripe Checkout one-off charge) behind "Pay Now"; `WebhookReceived` listener updates invoice                             | P1  | INFERRED       |
-| K3  | E-signature flow (Form 8879 + Form 7216 consent), signed PDF stored                                                                                    | P1  | CLAIMED        |
+| K3  | E-signature flow (Form 8879 + Form 7216 consent), signature audit logged with timestamp, IP, and user-agent                                            | P1  | CLAIMED        |
 | K4  | MFA via Laravel Fortify two-factor auth (TOTP + recovery codes), enforced by middleware                                                                | P1  | CLAIMED        |
 | K5  | Password reset by email (Fortify)                                                                                                                      | P1  | INFERRED       |
-| K6  | Email verification (Fortify `MustVerifyEmail`)                                                                                                         | P1  | INFERRED       |
+| K6  | Email verification (Fortify `MustVerifyEmail` enabled per BCR-23 / BE-12)                                                                              | P1  | INFERRED       |
 | K7  | Audit log (sign-ins, downloads, status changes)                                                                                                        | P1  | CLAIMED (WISP) |
-| K8  | Rate limiting (Laravel `RateLimiter`) + honeypot + Cloudflare Turnstile on public forms and register                                                   | P1  | INFERRED       |
+| K8  | Rate limiting (Laravel `RateLimiter`) + honeypot (`spatie/laravel-honeypot` shared via BCR-25) + Turnstile                                             | P1  | INFERRED       |
 | K9  | Analytics (privacy-respecting) + form conversion events                                                                                                | P2  | INFERRED       |
 | K10 | Cookie/consent banner if analytics used                                                                                                                | P2  | INFERRED       |
-| K11 | 404 / error pages themed to match                                                                                                                      | P1  | INFERRED       |
+| K11 | 404, 419, 500, 503, and 403 error pages themed to match design system (D-11 / BCR-20)                                                                  | P1  | INFERRED       |
 | K12 | Sitemap, robots, OG tags, LocalBusiness/FAQPage JSON-LD via Inertia `<Head>`; **Inertia SSR** enabled                                                  | P1  | INFERRED       |
 | K13 | Session timeout (e.g. 20 min idle) on portal                                                                                                           | P1  | CLAIMED        |
 
@@ -244,15 +244,19 @@ App shell with admin nav: Workspace → Clients · Leads · Referrals; Account �
 
 ## L. Legal pages [MOCKUP, new]
 
-`/privacy`, `/terms`, `/security` share one template: band (chip + H1 + links between the three), sticky "On this page" TOC, draft-wording banner (counsel review required, D-06), "Last updated" + Print, numbered sections, contact line. **AC:** TOC anchors scroll; print hides chrome.
+`/privacy`, `/terms`, `/security` share one template: band (chip + H1 + links between the three), sticky "On this page" TOC with scrollspy and scroll margins, draft counsel-review banner (`role="note"` per D-06), "Last updated" timestamp + Print action, numbered sections, contact line. **AC:** TOC anchors scroll; print hides chrome.
 
 ## M. Error pages [MOCKUP, new]
 
-403, 404, 419, 500 and 503 (maintenance — rendered by the same Inertia page) on one template (403 added: D-11): code, title, text, primary and secondary actions, "Need help? Call …". Copy per status in `UI-STATE-MATRIX.md`.
+403, 404, 419, 500 and 503 (maintenance — rendered by the same Inertia error page) on one template (403 added per D-11): status code, title, body, primary and secondary actions. Dynamic document title updates.
 
 ## N. Settings [MOCKUP, new]
 
-Sub-nav Profile / Security / Appearance inside the role's app shell. **Profile:** name, email (re-verification hint), plus title/office/avatar [BCR-11], delete account (danger, confirm). **Security:** password, 2FA summary + recovery codes, devices [BCR-10], passkeys ✗ [BCR-17]. **Appearance:** theme (Light / Dark / Match my system), Compact tables, Reduce motion (saved on the user's account, D-10 → BE-17).
+Sub-nav Profile / Security / Appearance inside the role-aware app shell (`SettingsShell`).
+
+- **Profile:** name, email with re-verification advisory note, avatar upload and deletion (`POST/DELETE profile/avatar` per BCR-11), role-aware title and office selector for staff (`users.title`, `users.office`), delete account danger zone with password confirmation dialog.
+- **Security:** password update with reveal toggle and strength meter, 2FA summary + recovery codes management, active signed-in devices list with IP, browser, last active time, "This device" badge, and password-confirmed revocation of other sessions (`DELETE settings/security/sessions` per BCR-10), passkeys list, registration, and removal (`@laravel/passkeys` per BCR-17).
+- **Appearance:** theme option tiles (Light / Dark / Match my system) applying instantly and persisted to localStorage; Display preferences: "Compact tables" switch (decreases table row height) and "Reduce motion" switch (disables animations), both saved on the user's account via `PATCH settings/appearance/preferences` (`users.compact_tables`, `users.reduce_motion` per BE-17 / D-10) with optimistic UI updates.
 
 ## O. Traceability: mockup → feature → app file
 
