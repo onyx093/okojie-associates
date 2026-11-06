@@ -22,6 +22,10 @@ import {
     IconButton,
     ThemeToggle,
 } from '@/components/primitives';
+import {
+    DisplayPrefsProvider,
+    useDisplayPrefs,
+} from '@/hooks/use-display-prefs';
 import { useFlashToast } from '@/hooks/use-flash-toast';
 import { SiteBrandMark, SkipLink } from '@/layouts/site-layout';
 import { cn } from '@/lib/utils';
@@ -196,6 +200,7 @@ export function AppShellLayout(props: AppShellLayoutProps) {
             ? 'admin'
             : 'portal');
 
+    const { compactTables, reduceMotion } = useDisplayPrefs();
     const [drawerOpen, setDrawerOpen] = React.useState(defaultDrawerOpen);
     const sidebarId = React.useId();
     const triggerRef = React.useRef<HTMLButtonElement | null>(null);
@@ -406,226 +411,245 @@ export function AppShellLayout(props: AppShellLayoutProps) {
               : null;
 
     return (
-        <div
-            data-area={area}
-            data-compact-tables={
-                user?.preferences?.compactTables ? 'true' : undefined
-            }
-            data-reduce-motion={
-                user?.preferences?.reduceMotion ? 'true' : undefined
-            }
-            className={cn(
-                'grid min-h-screen grid-cols-[248px_minmax(0,1fr)] bg-background text-foreground max-shell:grid-cols-1 print:block print:bg-white',
-                className,
-            )}
-        >
-            <SkipLink />
-            {(!disableNoIndex || headTitle) && (
-                <Head title={headTitle}>
-                    {!disableNoIndex && (
-                        <meta name="robots" content="noindex, nofollow" />
-                    )}
-                </Head>
-            )}
-
-            {drawerOpen && (
-                <div
-                    aria-hidden="true"
-                    data-testid="app-shell-scrim"
-                    onClick={() => setDrawerOpen(false)}
-                    className="fixed inset-0 z-40 bg-black/45 backdrop-blur-[2px] shell:hidden print:hidden"
-                />
-            )}
-
-            <aside
-                id={sidebarId}
-                ref={asideRef}
-                tabIndex={-1}
-                aria-label={
-                    area === 'admin'
-                        ? 'Staff navigation'
-                        : 'Client portal navigation'
+        <DisplayPrefsProvider>
+            <div
+                data-area={area}
+                data-compact-tables={
+                    compactTables || user?.preferences?.compactTables
+                        ? 'true'
+                        : undefined
                 }
-                data-open={drawerOpen ? 'true' : 'false'}
+                data-reduce-motion={
+                    reduceMotion || user?.preferences?.reduceMotion
+                        ? 'true'
+                        : undefined
+                }
                 className={cn(
-                    'sticky top-0 flex h-screen flex-col gap-5 overflow-y-auto border-r border-border bg-shell px-3.5 py-[18px] transition-transform duration-220 ease-out outline-none max-shell:fixed max-shell:inset-y-0 max-shell:left-0 max-shell:z-50 max-shell:w-[min(280px,86vw)] print:hidden',
-                    drawerOpen
-                        ? 'max-shell:shadow-float max-shell:translate-x-0'
-                        : 'max-shell:-translate-x-full',
+                    'grid min-h-screen grid-cols-[248px_minmax(0,1fr)] bg-background text-foreground max-shell:grid-cols-1 print:block print:bg-white',
+                    className,
                 )}
             >
-                <div className="flex items-center justify-between gap-2 px-1.5">
-                    <Link
-                        href={home.url()}
-                        className="inline-flex min-w-0 items-center gap-2.5"
-                    >
-                        <SiteBrandMark
-                            size="sm"
-                            tone={area === 'admin' ? 'dark' : 'accent'}
-                        />
-                        <span className="min-w-0">
-                            <b className="block truncate text-[13.5px] leading-[1.15] font-semibold tracking-[-0.015em] text-foreground">
-                                {area === 'admin'
-                                    ? 'Okojie Staff'
-                                    : 'Okojie Online'}
-                            </b>
-                            <small className="text-tertiary block truncate text-[11.5px] font-normal">
-                                {area === 'admin' ? 'Admin' : 'Client portal'}
-                            </small>
-                        </span>
-                    </Link>
-                </div>
-
-                {navGroups.map((group) => (
-                    <div key={group.label}>
-                        <div className="text-tertiary mb-1.5 px-2.5 font-mono text-[10.5px] tracking-[0.08em] uppercase">
-                            {group.label}
-                        </div>
-                        <nav aria-label={group.label} className="grid gap-0.5">
-                            {group.items.map((item) => {
-                                const Icon = item.icon;
-                                const active = isItemActive(item);
-
-                                return (
-                                    <Link
-                                        key={item.key}
-                                        href={item.href}
-                                        aria-current={
-                                            active ? 'page' : undefined
-                                        }
-                                        onClick={() => setDrawerOpen(false)}
-                                        className={cn(
-                                            'flex h-9 items-center gap-2.5 rounded-[10px] px-2.5 text-[13.5px] transition-colors [&_svg]:size-[17px]',
-                                            active
-                                                ? '[&_svg]:text-accent-fg bg-card font-medium text-foreground shadow-card'
-                                                : '[&_svg]:text-tertiary text-muted-foreground hov:hover:bg-neutral-500/8 hov:hover:text-foreground',
-                                        )}
-                                    >
-                                        <Icon />
-                                        <span className="truncate">
-                                            {item.label}
-                                        </span>
-                                        {item.count !== undefined && (
-                                            <span
-                                                className={cn(
-                                                    'ml-auto inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1.5 font-mono text-[11px] font-medium tabular-nums',
-                                                    item.countTone === 'primary'
-                                                        ? 'bg-accent-solid text-white'
-                                                        : 'bg-sunken text-muted-foreground',
-                                                )}
-                                            >
-                                                {item.count}
-                                            </span>
-                                        )}
-                                    </Link>
-                                );
-                            })}
-                        </nav>
-                    </div>
-                ))}
-
-                {area === 'portal' && (
-                    <div className="mt-auto rounded-xl bg-sunken p-3 text-[12.5px] text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)]">
-                        <b className="mb-0.5 block text-[13px] font-medium text-foreground">
-                            Questions about your return?
-                        </b>
-                        Reply in{' '}
-                        <Link
-                            href={portalMessages.url()}
-                            className="text-accent-fg font-medium hov:hover:underline"
-                        >
-                            Messages
-                        </Link>{' '}
-                        or call{' '}
-                        <a
-                            href="tel:+12155550142"
-                            className="text-accent-fg font-medium tabular-nums hov:hover:underline"
-                        >
-                            (215) 555-0142
-                        </a>
-                        .
-                    </div>
+                <SkipLink />
+                {(!disableNoIndex || headTitle) && (
+                    <Head title={headTitle}>
+                        {!disableNoIndex && (
+                            <meta name="robots" content="noindex, nofollow" />
+                        )}
+                    </Head>
                 )}
 
-                <div
-                    className={cn(
-                        'flex items-center gap-2.5 border-t border-border px-1.5 pt-2.5',
-                        area === 'admin' && 'mt-auto',
-                    )}
-                >
-                    <Avatar
-                        name={userName}
-                        src={user?.avatarUrl}
-                        size="sm"
-                        variant={area === 'admin' ? 2 : undefined}
+                {drawerOpen && (
+                    <div
+                        aria-hidden="true"
+                        data-testid="app-shell-scrim"
+                        onClick={() => setDrawerOpen(false)}
+                        className="fixed inset-0 z-40 bg-black/45 backdrop-blur-[2px] shell:hidden print:hidden"
                     />
-                    <div className="min-w-0 flex-1">
-                        <b className="block truncate text-[13px] font-medium text-foreground">
-                            {userName}
-                        </b>
-                        <small className="text-tertiary block truncate text-[11.5px]">
-                            {userSub}
-                        </small>
-                    </div>
-                    <IconButton
-                        asChild
-                        aria-label="Sign out"
-                        className="text-tertiary size-[30px] rounded-lg bg-transparent shadow-none hov:hover:bg-neutral-500/10 hov:hover:text-foreground"
-                    >
-                        <Link href={logout.url()} method="post" as="button">
-                            <LogOut className="size-4" />
-                        </Link>
-                    </IconButton>
-                </div>
-            </aside>
+                )}
 
-            <div className="min-w-0">
-                <div className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-shell px-4 py-3 shell:hidden print:hidden">
-                    <IconButton
-                        ref={triggerRef}
-                        aria-label="Open navigation"
-                        aria-expanded={drawerOpen}
-                        aria-controls={sidebarId}
-                        onClick={() => setDrawerOpen((prev: boolean) => !prev)}
-                    >
-                        <Menu className="size-[18px]" />
-                    </IconButton>
-
-                    <Link
-                        href={home.url()}
-                        className="inline-flex items-center gap-2.5"
-                    >
-                        <SiteBrandMark
-                            size="sm"
-                            tone={area === 'admin' ? 'dark' : 'accent'}
-                        />
-                        <span>
-                            <b className="block text-[13.5px] leading-[1.15] font-semibold tracking-[-0.015em] text-foreground">
-                                {area === 'admin'
-                                    ? 'Okojie Staff'
-                                    : 'Okojie Online'}
-                            </b>
-                            <small className="text-tertiary block text-[11.5px] font-normal">
-                                {area === 'admin' ? 'Admin' : 'Client portal'}
-                            </small>
-                        </span>
-                    </Link>
-
-                    <ThemeToggle />
-                </div>
-
-                <main
-                    id="main"
+                <aside
+                    id={sidebarId}
+                    ref={asideRef}
+                    tabIndex={-1}
+                    aria-label={
+                        area === 'admin'
+                            ? 'Staff navigation'
+                            : 'Client portal navigation'
+                    }
+                    data-open={drawerOpen ? 'true' : 'false'}
                     className={cn(
-                        'max-w-page mx-auto w-full min-w-0 px-9 pt-7 pb-16 max-sm:px-4 max-sm:pt-5 max-sm:pb-12 print:max-w-none print:p-0',
-                        mainClassName,
+                        'sticky top-0 flex h-screen flex-col gap-5 overflow-y-auto border-r border-border bg-shell px-3.5 py-[18px] outline-none max-shell:fixed max-shell:inset-y-0 max-shell:left-0 max-shell:z-50 max-shell:w-[min(280px,86vw)] print:hidden',
+                        reduceMotion
+                            ? 'transition-none'
+                            : 'transition-transform duration-220 ease-out',
+                        drawerOpen
+                            ? 'max-shell:shadow-float max-shell:translate-x-0'
+                            : 'max-shell:-translate-x-full',
                     )}
                 >
-                    {resolvedPageHead && <PageHead {...resolvedPageHead} />}
-                    {children}
-                </main>
+                    <div className="flex items-center justify-between gap-2 px-1.5">
+                        <Link
+                            href={home.url()}
+                            className="inline-flex min-w-0 items-center gap-2.5"
+                        >
+                            <SiteBrandMark
+                                size="sm"
+                                tone={area === 'admin' ? 'dark' : 'accent'}
+                            />
+                            <span className="min-w-0">
+                                <b className="block truncate text-[13.5px] leading-[1.15] font-semibold tracking-[-0.015em] text-foreground">
+                                    {area === 'admin'
+                                        ? 'Okojie Staff'
+                                        : 'Okojie Online'}
+                                </b>
+                                <small className="text-tertiary block truncate text-[11.5px] font-normal">
+                                    {area === 'admin'
+                                        ? 'Admin'
+                                        : 'Client portal'}
+                                </small>
+                            </span>
+                        </Link>
+                    </div>
+
+                    {navGroups.map((group) => (
+                        <div key={group.label}>
+                            <div className="text-tertiary mb-1.5 px-2.5 font-mono text-[10.5px] tracking-[0.08em] uppercase">
+                                {group.label}
+                            </div>
+                            <nav
+                                aria-label={group.label}
+                                className="grid gap-0.5"
+                            >
+                                {group.items.map((item) => {
+                                    const Icon = item.icon;
+                                    const active = isItemActive(item);
+
+                                    return (
+                                        <Link
+                                            key={item.key}
+                                            href={item.href}
+                                            aria-current={
+                                                active ? 'page' : undefined
+                                            }
+                                            onClick={() => setDrawerOpen(false)}
+                                            className={cn(
+                                                'flex h-9 items-center gap-2.5 rounded-[10px] px-2.5 text-[13.5px] transition-colors [&_svg]:size-[17px]',
+                                                active
+                                                    ? '[&_svg]:text-accent-fg bg-card font-medium text-foreground shadow-card'
+                                                    : '[&_svg]:text-tertiary text-muted-foreground hov:hover:bg-neutral-500/8 hov:hover:text-foreground',
+                                            )}
+                                        >
+                                            <Icon />
+                                            <span className="truncate">
+                                                {item.label}
+                                            </span>
+                                            {item.count !== undefined && (
+                                                <span
+                                                    className={cn(
+                                                        'ml-auto inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1.5 font-mono text-[11px] font-medium tabular-nums',
+                                                        item.countTone ===
+                                                            'primary'
+                                                            ? 'bg-accent-solid text-white'
+                                                            : 'bg-sunken text-muted-foreground',
+                                                    )}
+                                                >
+                                                    {item.count}
+                                                </span>
+                                            )}
+                                        </Link>
+                                    );
+                                })}
+                            </nav>
+                        </div>
+                    ))}
+
+                    {area === 'portal' && (
+                        <div className="mt-auto rounded-xl bg-sunken p-3 text-[12.5px] text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)]">
+                            <b className="mb-0.5 block text-[13px] font-medium text-foreground">
+                                Questions about your return?
+                            </b>
+                            Reply in{' '}
+                            <Link
+                                href={portalMessages.url()}
+                                className="text-accent-fg font-medium hov:hover:underline"
+                            >
+                                Messages
+                            </Link>{' '}
+                            or call{' '}
+                            <a
+                                href="tel:+12155550142"
+                                className="text-accent-fg font-medium tabular-nums hov:hover:underline"
+                            >
+                                (215) 555-0142
+                            </a>
+                            .
+                        </div>
+                    )}
+
+                    <div
+                        className={cn(
+                            'flex items-center gap-2.5 border-t border-border px-1.5 pt-2.5',
+                            area === 'admin' && 'mt-auto',
+                        )}
+                    >
+                        <Avatar
+                            name={userName}
+                            src={user?.avatarUrl}
+                            size="sm"
+                            variant={area === 'admin' ? 2 : undefined}
+                        />
+                        <div className="min-w-0 flex-1">
+                            <b className="block truncate text-[13px] font-medium text-foreground">
+                                {userName}
+                            </b>
+                            <small className="text-tertiary block truncate text-[11.5px]">
+                                {userSub}
+                            </small>
+                        </div>
+                        <IconButton
+                            asChild
+                            aria-label="Sign out"
+                            className="text-tertiary size-[30px] rounded-lg bg-transparent shadow-none hov:hover:bg-neutral-500/10 hov:hover:text-foreground"
+                        >
+                            <Link href={logout.url()} method="post" as="button">
+                                <LogOut className="size-4" />
+                            </Link>
+                        </IconButton>
+                    </div>
+                </aside>
+
+                <div className="min-w-0">
+                    <div className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-shell px-4 py-3 shell:hidden print:hidden">
+                        <IconButton
+                            ref={triggerRef}
+                            aria-label="Open navigation"
+                            aria-expanded={drawerOpen}
+                            aria-controls={sidebarId}
+                            onClick={() =>
+                                setDrawerOpen((prev: boolean) => !prev)
+                            }
+                        >
+                            <Menu className="size-[18px]" />
+                        </IconButton>
+
+                        <Link
+                            href={home.url()}
+                            className="inline-flex items-center gap-2.5"
+                        >
+                            <SiteBrandMark
+                                size="sm"
+                                tone={area === 'admin' ? 'dark' : 'accent'}
+                            />
+                            <span>
+                                <b className="block text-[13.5px] leading-[1.15] font-semibold tracking-[-0.015em] text-foreground">
+                                    {area === 'admin'
+                                        ? 'Okojie Staff'
+                                        : 'Okojie Online'}
+                                </b>
+                                <small className="text-tertiary block text-[11.5px] font-normal">
+                                    {area === 'admin'
+                                        ? 'Admin'
+                                        : 'Client portal'}
+                                </small>
+                            </span>
+                        </Link>
+
+                        <ThemeToggle />
+                    </div>
+
+                    <main
+                        id="main"
+                        className={cn(
+                            'max-w-page mx-auto w-full min-w-0 px-9 pt-7 pb-16 max-sm:px-4 max-sm:pt-5 max-sm:pb-12 print:max-w-none print:p-0',
+                            mainClassName,
+                        )}
+                    >
+                        {resolvedPageHead && <PageHead {...resolvedPageHead} />}
+                        {children}
+                    </main>
+                </div>
             </div>
-        </div>
+        </DisplayPrefsProvider>
     );
 }
 

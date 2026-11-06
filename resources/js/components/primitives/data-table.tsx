@@ -17,20 +17,21 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { useDisplayPrefs } from '@/hooks/use-display-prefs';
 import { cn } from '@/lib/utils';
 
 export type DataTableProps = React.ComponentProps<typeof Table> & {
     compact?: boolean;
 };
 
-export function DataTable({
-    compact = false,
-    className,
-    ...props
-}: DataTableProps) {
+export function DataTable({ compact, className, ...props }: DataTableProps) {
+    const { compactTables } = useDisplayPrefs();
+    const isCompact = compact ?? compactTables;
+
     return (
         <Table
-            className={cn(compact && '[&_td]:py-2 [&_th]:h-9', className)}
+            data-compact={isCompact ? 'true' : 'false'}
+            className={cn(isCompact && '[&_td]:py-2 [&_th]:h-9', className)}
             {...props}
         />
     );

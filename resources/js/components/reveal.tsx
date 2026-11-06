@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { useDisplayPrefs } from '@/hooks/use-display-prefs';
 import { cn } from '@/lib/utils';
 
 export type RevealDirection = 'up' | 'down' | 'left' | 'right' | 'none';
@@ -26,12 +27,20 @@ export function Reveal({
     style,
     ...props
 }: RevealProps) {
+    const { reduceMotion } = useDisplayPrefs();
     const [isVisible, setIsVisible] = React.useState(false);
     const [prefersReducedMotion, setPrefersReducedMotion] =
         React.useState(false);
     const ref = React.useRef<HTMLElement>(null);
 
+    const isMotionReduced = prefersReducedMotion || reduceMotion;
+
     React.useEffect(() => {
+        if (reduceMotion) {
+            setIsVisible(true);
+            return;
+        }
+
         // Check user preference for reduced motion
         const mediaQuery = window.matchMedia(
             '(prefers-reduced-motion: reduce)',
@@ -77,7 +86,7 @@ export function Reveal({
     }, [threshold]);
 
     const getInitialTransform = (): string => {
-        if (prefersReducedMotion || direction === 'none') return 'none';
+        if (isMotionReduced || direction === 'none') return 'none';
         switch (direction) {
             case 'up':
                 return `translateY(${distance}px)`;
@@ -92,7 +101,7 @@ export function Reveal({
         }
     };
 
-    const computedStyle: React.CSSProperties = prefersReducedMotion
+    const computedStyle: React.CSSProperties = isMotionReduced
         ? { ...style }
         : {
               opacity: isVisible ? 1 : 0,

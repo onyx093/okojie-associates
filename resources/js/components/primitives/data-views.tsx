@@ -2,6 +2,7 @@ import { Check, Sparkles } from 'lucide-react';
 import type * as React from 'react';
 import { Eyebrow } from '@/components/primitives/eyebrow';
 import { Separator } from '@/components/ui/separator';
+import { useDisplayPrefs } from '@/hooks/use-display-prefs';
 import { cn } from '@/lib/utils';
 
 export type KeyValueItem = {
@@ -164,6 +165,7 @@ export function ReturnStepper({
     className,
     ...props
 }: ReturnStepperProps) {
+    const { reduceMotion } = useDisplayPrefs();
     const safeIndex = Math.max(0, Math.min(steps.length - 1, currentIndex));
     const isAllDone = safeIndex === steps.length - 1;
     const fillPercent =
@@ -185,7 +187,12 @@ export function ReturnStepper({
                 aria-hidden="true"
             />
             <div
-                className="pointer-events-none absolute top-[13px] left-[10%] h-0.5 bg-primary transition-[width] duration-400 ease-snap motion-reduce:transition-none max-sm:hidden"
+                className={cn(
+                    'pointer-events-none absolute top-[13px] left-[10%] h-0.5 bg-primary max-sm:hidden',
+                    reduceMotion
+                        ? 'transition-none'
+                        : 'transition-[width] duration-400 ease-snap motion-reduce:transition-none',
+                )}
                 style={{ width: `${fillPercent}%` }}
                 aria-hidden="true"
             />

@@ -24,6 +24,7 @@ export type FileDropzoneProps = {
     disabled?: boolean;
     id?: string;
     name?: string;
+    ariaLabel?: string;
     className?: string;
 };
 
@@ -35,6 +36,7 @@ export function FileDropzone({
     disabled = false,
     id,
     name,
+    ariaLabel = 'Upload document',
     className,
 }: FileDropzoneProps) {
     const inputRef = React.useRef<HTMLInputElement>(null);
@@ -92,16 +94,9 @@ export function FileDropzone({
     }
 
     return (
-        <div
+        <label
+            htmlFor={inputId}
             data-slot="file-dropzone"
-            role="button"
-            tabIndex={disabled ? -1 : 0}
-            onKeyDown={(event) => {
-                if (!disabled && (event.key === 'Enter' || event.key === ' ')) {
-                    event.preventDefault();
-                    inputRef.current?.click();
-                }
-            }}
             onDragOver={(event) => {
                 event.preventDefault();
                 if (!disabled) {
@@ -117,18 +112,13 @@ export function FileDropzone({
                 }
             }}
             className={cn(
-                'relative flex flex-col items-center justify-center gap-2 rounded-xl border-[1.5px] border-dashed border-border-strong bg-sunken px-5 py-7 text-center transition-colors duration-150 outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-brand-soft',
+                'relative flex flex-col items-center justify-center gap-2 rounded-xl border-[1.5px] border-dashed border-border-strong bg-sunken px-5 py-7 text-center transition-colors duration-150 outline-none focus-within:border-primary focus-within:ring-2 focus-within:ring-brand-soft',
                 !disabled &&
                     'cursor-pointer hov:border-primary hov:bg-brand-soft/60',
                 isDragging && 'border-primary bg-brand-soft',
                 disabled && 'pointer-events-none opacity-60',
                 className,
             )}
-            onClick={() => {
-                if (!disabled) {
-                    inputRef.current?.click();
-                }
-            }}
         >
             <input
                 ref={inputRef}
@@ -137,6 +127,7 @@ export function FileDropzone({
                 type="file"
                 accept={accept}
                 disabled={disabled}
+                aria-label={ariaLabel}
                 onChange={(event) => handleFiles(event.target.files)}
                 className="sr-only"
             />
@@ -155,6 +146,6 @@ export function FileDropzone({
             {helperText && (
                 <p className="text-[12px] text-fg-3">{helperText}</p>
             )}
-        </div>
+        </label>
     );
 }
